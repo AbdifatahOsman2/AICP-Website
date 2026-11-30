@@ -44,7 +44,6 @@ export function Footer({
           footerResourcesLabels: home.footerResourcesLabels,
           footerCopyrightName: home.footerCopyrightName,
           footerCredit: home.footerCredit,
-          footerAidLabel: home.footerAidLabel,
           umrahUrl: home.umrahUrl,
           facebookUrl: home.facebookUrl,
           instagramUrl: home.instagramUrl,
@@ -134,9 +133,6 @@ export function Footer({
 
         <div className="footer-bottom">
           <p>© {new Date().getFullYear()} {home.footerCopyrightName}. All rights reserved.</p>
-          <Link href="/community-aid" className="footer-aid-link" onClick={scrollToTop}>
-            {home.footerAidLabel}
-          </Link>
           <div className="footer-bottom-links">
             <span>{home.footerCredit}</span>
           </div>

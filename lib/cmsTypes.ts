@@ -125,7 +125,6 @@ export interface HomeContent {
   footerResourcesLabels: string[];
   footerCopyrightName: string;
   footerCredit: string;
-  footerAidLabel: string;
 
   umrahUrl: string;
   facebookUrl: string;
@@ -158,6 +157,10 @@ export interface CommunityPageContent {
   youtubeTitle: string;
   youtubeBody: string;
   youtubeUrl: string;
+  footerName: string;
+  footerTagline: string;
+  footerCopyright: string;
+  footerAidLabel: string;
 }
 
 export interface SiteSettings {

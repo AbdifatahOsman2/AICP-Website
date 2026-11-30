@@ -1799,17 +1799,6 @@ h6 {
   transition: color var(--transition-fast);
 }
 
-.footer-aid-link {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #083475;
-  text-decoration: none;
-}
-
-.footer-aid-link:hover {
-  text-decoration: underline;
-}
-
 .footer-bottom-links a:hover {
   color: var(--charcoal);
 }
@@ -2213,6 +2202,30 @@ h6 {
   font-size: 0.75rem;
   font-weight: 300;
   color: rgba(26, 26, 26, 0.4);
+}
+
+.about-footer-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (min-width: 768px) {
+  .about-footer-note {
+    align-items: flex-end;
+  }
+}
+
+.about-footer-aid {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary, #083475);
+  text-decoration: none;
+}
+
+.about-footer-aid:hover {
+  text-decoration: underline;
 }
 
 @media (max-width: 768px) {
