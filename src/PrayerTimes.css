@@ -157,50 +157,6 @@
   margin-bottom: 24px;
 }
 
-/* Schedule Tabs */
-.schedule-tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 24px;
-  border-bottom: 1px solid rgba(26, 26, 26, 0.1);
-  padding-bottom: 0;
-}
-
-.schedule-tab {
-  background: none;
-  border: none;
-  padding: 12px 20px;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: rgba(26, 26, 26, 0.5);
-  cursor: pointer;
-  position: relative;
-  transition: color 0.3s ease;
-}
-
-.schedule-tab::after {
-  content: '';
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: transparent;
-  transition: background 0.3s ease;
-}
-
-.schedule-tab:hover {
-  color: var(--charcoal);
-}
-
-.schedule-tab.active {
-  color: var(--primary);
-}
-
-.schedule-tab.active::after {
-  background: var(--primary);
-}
-
 /* Prayer Table */
 .prayer-table-container {
   background: #ffffff;
@@ -297,24 +253,6 @@
 .sunrise-icon {
   color: #f59e0b;
   font-size: 0.875rem;
-}
-
-/* Monthly Schedule */
-.monthly-schedule {
-  overflow-x: auto;
-}
-
-.prayer-table.monthly th,
-.prayer-table.monthly td {
-  padding: 14px 16px;
-  text-align: center;
-  font-size: 0.875rem;
-}
-
-.prayer-table.monthly th:first-child,
-.prayer-table.monthly td:first-child {
-  text-align: left;
-  font-weight: 600;
 }
 
 /* Loading & Error States */
@@ -470,10 +408,6 @@
     justify-content: center;
   }
 
-  .schedule-tabs {
-    overflow-x: auto;
-    white-space: nowrap;
-  }
 }
 
 @media (max-width: 480px) {
@@ -491,13 +425,5 @@
     font-size: 0.5625rem;
   }
 
-  .prayer-table.monthly {
-    font-size: 0.75rem;
-  }
-
-  .prayer-table.monthly th,
-  .prayer-table.monthly td {
-    padding: 10px 8px;
-  }
 }
 

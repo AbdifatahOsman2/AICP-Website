@@ -81,6 +81,7 @@ export interface PrayerTime {
 
 export interface ProcessedPrayerTimes {
   prayers: PrayerTime[];
+  sunrise: string;
   nextPrayer: PrayerTime | null;
   hijriDate: string;
   gregorianDate: string;
@@ -196,6 +197,7 @@ function processPrayerTimes(data: PrayerTimesData): ProcessedPrayerTimes {
 
   return {
     prayers,
+    sunrise: timings.Sunrise.split(' ')[0],
     nextPrayer,
     hijriDate,
     gregorianDate,

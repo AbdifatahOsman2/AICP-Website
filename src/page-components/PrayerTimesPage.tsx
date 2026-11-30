@@ -4,11 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, Variants, useInView } from 'framer-motion';
 import { usePrayerTimes } from '../hooks/usePrayerTimes';
-import { fetchMonthlyPrayerTimes, PrayerTimesData } from '../services/prayerTimes';
 import { StructuredData } from '../components/StructuredData';
 import '../PrayerTimes.css';
-
-type TabType = 'daily' | 'monthly';
 
 // Iqamah offsets (in minutes after Adhan) - can be customized
 const IQAMAH_OFFSETS: Record<string, number> = {
@@ -23,10 +20,7 @@ const PrayerTimesPage: React.FC = () => {
   const heroRef = React.useRef(null);
   const heroInView = useInView(heroRef, { once: true, margin: '-50px' });
 
-  const [activeTab, setActiveTab] = useState<TabType>('daily');
   const [countdown, setCountdown] = useState({ hours: 0, minutes: 0, seconds: 0 });
-  const [monthlyData, setMonthlyData] = useState<PrayerTimesData[]>([]);
-  const [isLoadingMonthly, setIsLoadingMonthly] = useState(false);
 
   const { prayerTimes, isLoading, error } = usePrayerTimes();
 
@@ -78,18 +72,6 @@ const PrayerTimesPage: React.FC = () => {
     return () => clearInterval(interval);
   }, [prayerTimes?.nextPrayer]);
 
-  // Fetch monthly data when tab changes
-  useEffect(() => {
-    if (activeTab === 'monthly' && monthlyData.length === 0) {
-      const now = new Date();
-      setIsLoadingMonthly(true);
-      fetchMonthlyPrayerTimes(now.getMonth() + 1, now.getFullYear())
-        .then(data => setMonthlyData(data))
-        .catch(console.error)
-        .finally(() => setIsLoadingMonthly(false));
-    }
-  }, [activeTab, monthlyData.length]);
-
   // Calculate Iqamah time
   const getIqamahTime = (prayerName: string, adhanTime: string): string => {
     const offset = IQAMAH_OFFSETS[prayerName] || 15;
@@ -113,7 +95,7 @@ const PrayerTimesPage: React.FC = () => {
 
   const prayersList = prayerTimes ? [
     { name: 'Fajr', adhan: prayerTimes.prayers[0].time24, isNext: prayerTimes.prayers[0].isNext },
-    { name: 'Sunrise', adhan: '', isSunrise: true },
+    { name: 'Sunrise', adhan: prayerTimes.sunrise, isSunrise: true },
     { name: 'Dhuhr', adhan: prayerTimes.prayers[1].time24, isNext: prayerTimes.prayers[1].isNext },
     { name: 'Asr', adhan: prayerTimes.prayers[2].time24, isNext: prayerTimes.prayers[2].isNext },
     { name: 'Maghrib', adhan: prayerTimes.prayers[3].time24, isNext: prayerTimes.prayers[3].isNext },
@@ -233,35 +215,13 @@ const PrayerTimesPage: React.FC = () => {
             </div>
           </motion.div>
 
-          {/* Schedule Tabs */}
-          <motion.div
-            className="schedule-tabs"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-          >
-            <button
-              className={`schedule-tab ${activeTab === 'daily' ? 'active' : ''}`}
-              onClick={() => setActiveTab('daily')}
-            >
-              Daily Schedule
-            </button>
-            <button
-              className={`schedule-tab ${activeTab === 'monthly' ? 'active' : ''}`}
-              onClick={() => setActiveTab('monthly')}
-            >
-              Monthly Schedule
-            </button>
-          </motion.div>
-
-          {/* Prayer Times Table */}
+          {/* Daily prayer times */}
           <motion.div
             className="prayer-table-container"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.5 }}
           >
-            {activeTab === 'daily' ? (
               <table className="prayer-table">
                 <thead>
                   <tr>
@@ -296,7 +256,7 @@ const PrayerTimesPage: React.FC = () => {
                           {prayer.isNext && <span className="next-indicator"></span>}
                         </td>
                         <td className="adhan-cell">
-                          {prayer.isSunrise ? '06:45 AM' : formatTo12Hour(prayer.adhan)}
+                          {formatTo12Hour(prayer.adhan)}
                         </td>
                         <td className="iqamah-cell">
                           {prayer.isSunrise ? '-' : getIqamahTime(prayer.name, prayer.adhan)}
@@ -306,41 +266,6 @@ const PrayerTimesPage: React.FC = () => {
                   )}
                 </tbody>
               </table>
-            ) : (
-              <div className="monthly-schedule">
-                {isLoadingMonthly ? (
-                  <div className="loading-cell">
-                    <div className="loading-spinner"></div>
-                    Loading monthly schedule...
-                  </div>
-                ) : (
-                  <table className="prayer-table monthly">
-                    <thead>
-                      <tr>
-                        <th>DATE</th>
-                        <th>FAJR</th>
-                        <th>DHUHR</th>
-                        <th>ASR</th>
-                        <th>MAGHRIB</th>
-                        <th>ISHA</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {monthlyData.slice(0, 7).map((day, index) => (
-                        <tr key={index}>
-                          <td>{day.date.gregorian.day}</td>
-                          <td>{formatTo12Hour(day.timings.Fajr.split(' ')[0])}</td>
-                          <td>{formatTo12Hour(day.timings.Dhuhr.split(' ')[0])}</td>
-                          <td>{formatTo12Hour(day.timings.Asr.split(' ')[0])}</td>
-                          <td>{formatTo12Hour(day.timings.Maghrib.split(' ')[0])}</td>
-                          <td>{formatTo12Hour(day.timings.Isha.split(' ')[0])}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-              </div>
-            )}
           </motion.div>
 
           {/* Google Maps */}
