@@ -71,7 +71,6 @@ export function parseRegionId(regionId: string): ParsedRegion {
     announcements: 'Announcements heading',
     gallery:       'Gallery heading',
     connect:       'Stay connected',
-    footer:        'Page footer',
   };
   return {
     kind: kind as RegionKind,

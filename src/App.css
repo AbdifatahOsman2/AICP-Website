@@ -2215,30 +2215,6 @@ h6 {
   color: rgba(26, 26, 26, 0.4);
 }
 
-.about-footer-note {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-@media (min-width: 768px) {
-  .about-footer-note {
-    align-items: flex-end;
-  }
-}
-
-.about-footer-aid {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--primary, #083475);
-  text-decoration: none;
-}
-
-.about-footer-aid:hover {
-  text-decoration: underline;
-}
-
 @media (max-width: 768px) {
   .about-nav-links {
     display: none;

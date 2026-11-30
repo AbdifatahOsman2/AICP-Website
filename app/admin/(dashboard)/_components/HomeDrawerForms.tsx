@@ -559,17 +559,6 @@ export function CommunityRegionFields({
     );
   }
 
-  if (section === 'footer') {
-    return (
-      <>
-        <TextInput label="Name" value={page.footerName} onChange={v => setCommunity(setForm, 'footerName', v)} />
-        <TextInput label="Tagline" value={page.footerTagline} onChange={v => setCommunity(setForm, 'footerTagline', v)} />
-        <TextInput label="Copyright name" value={page.footerCopyright} onChange={v => setCommunity(setForm, 'footerCopyright', v)} />
-        <TextInput label="Community Aid link" value={page.footerAidLabel} onChange={v => setCommunity(setForm, 'footerAidLabel', v)} />
-      </>
-    );
-  }
-
   return <p className="admin-hint">This section does not have editable fields yet.</p>;
 }
 

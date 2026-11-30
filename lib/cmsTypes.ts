@@ -158,10 +158,6 @@ export interface CommunityPageContent {
   youtubeTitle: string;
   youtubeBody: string;
   youtubeUrl: string;
-  footerName: string;
-  footerTagline: string;
-  footerCopyright: string;
-  footerAidLabel: string;
 }
 
 export interface SiteSettings {

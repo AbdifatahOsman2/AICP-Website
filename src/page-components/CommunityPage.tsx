@@ -484,11 +484,7 @@ const CommunityPage: React.FC<CommunityPageProps> = ({
         </div>
       </section>
 
-      {/* Footer */}
-      <footer
-        className="about-footer"
-        {...cmsRegionAttrs(cmsPreview, 'community:footer', 'Footer', { community })}
-      >
+      <footer className="about-footer">
         <div className="container">
           <div className="about-footer-content">
             <div className="about-footer-brand">
@@ -496,16 +492,13 @@ const CommunityPage: React.FC<CommunityPageProps> = ({
                 <i className="fas fa-mosque"></i>
               </div>
               <div className="logo-text">
-                <span className="logo-name" style={{ color: 'var(--primary)' }}>{community.footerName}</span>
-                <span className="logo-tagline" style={{ color: 'rgba(26,26,26,0.5)' }}>{community.footerTagline}</span>
+                <span className="logo-name" style={{ color: 'var(--primary)' }}>Al Rahma</span>
+                <span className="logo-tagline" style={{ color: 'rgba(26,26,26,0.5)' }}>Islamic Center of Phoenix</span>
               </div>
             </div>
-            <div className="about-footer-note">
-              <Link href="/community-aid" className="about-footer-aid">{community.footerAidLabel}</Link>
-              <p className="about-footer-copyright">
-                © {new Date().getFullYear()} {community.footerCopyright}. All rights reserved.
-              </p>
-            </div>
+            <p className="about-footer-copyright">
+              © {new Date().getFullYear()} Al Rahma Islamic Center of Phoenix. All rights reserved.
+            </p>
           </div>
         </div>
       </footer>

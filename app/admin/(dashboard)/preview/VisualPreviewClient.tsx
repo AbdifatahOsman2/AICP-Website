@@ -284,7 +284,6 @@ function RegionList({
       { id: 'community:announcements', icon: 'fas fa-bullhorn', title: 'Announcements heading', data: {} },
       { id: 'community:gallery', icon: 'fas fa-images', title: 'Gallery heading and Instagram link', data: {} },
       { id: 'community:connect', icon: 'fas fa-share-nodes', title: 'Stay connected', data: {} },
-      { id: 'community:footer', icon: 'fas fa-copyright', title: 'Footer', data: {} },
     ],
   };
   const groups = activePage === '/'
