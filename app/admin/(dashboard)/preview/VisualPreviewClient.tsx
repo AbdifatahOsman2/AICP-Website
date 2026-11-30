@@ -148,7 +148,7 @@ export default function VisualPreviewClient() {
       {/* ── Top toolbar ── */}
       <div className="visual-editor-toolbar">
         <div className="visual-editor-toolbar-left">
-          <i className="fas fa-eye" style={{ color: '#6a8fff' }} />
+          <i className="fas fa-eye visual-editor-mark" style={{ color: '#6a8fff' }} />
           <span className="visual-editor-label">Visual Editor</span>
           <span className="visual-editor-sep" />
 
@@ -233,7 +233,7 @@ export default function VisualPreviewClient() {
           {!activeRegion && (
             <div className="visual-editor-hint-bar">
               <i className="fas fa-arrow-pointer" />
-              Click <strong>Edit</strong> on any outlined region. The drawer includes its text, images, and add or remove controls.
+              <span>Tap <strong>Edit</strong> on a section to change its text and photos.</span>
             </div>
           )}
         </div>

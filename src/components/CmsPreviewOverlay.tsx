@@ -13,6 +13,7 @@ interface OverlayBox {
   top: number;
   left: number;
   width: number;
+  viewportTop: number;
   regionId: string;
   label: string;
   data: Record<string, unknown>;
@@ -68,6 +69,7 @@ function PreviewOverlayActive() {
           top: pinned ? 0 : rect.top + window.scrollY,
           left: pinned ? 0 : rect.left + window.scrollX,
           width: pinned ? window.innerWidth : rect.width,
+          viewportTop: rect.top,
           regionId: el.getAttribute('data-cms-region') || '',
           label: el.getAttribute('data-cms-label') || 'Edit',
           data,
@@ -81,13 +83,21 @@ function PreviewOverlayActive() {
     const observer = new ResizeObserver(computeOverlays);
     observer.observe(document.body);
     window.addEventListener('scroll', computeOverlays, { passive: true });
+    window.addEventListener('resize', computeOverlays);
     window.addEventListener('load', computeOverlays);
     return () => {
       observer.disconnect();
       window.removeEventListener('scroll', computeOverlays);
+      window.removeEventListener('resize', computeOverlays);
       window.removeEventListener('load', computeOverlays);
     };
   }, []);
+
+  function sectionButtonTop(viewportTop: number) {
+    const clearance = window.innerWidth <= 768 ? 168 : 12;
+    if (viewportTop >= 0 && viewportTop < clearance) return clearance - viewportTop + 8;
+    return 12;
+  }
 
   function handleEdit(box: OverlayBox, event: React.MouseEvent) {
     event.preventDefault();
@@ -129,7 +139,7 @@ function PreviewOverlayActive() {
           <button
             type="button"
             className="cms-section-edit-btn"
-            style={{ pointerEvents: 'all' }}
+            style={{ pointerEvents: 'all', top: sectionButtonTop(box.viewportTop) }}
             onClick={event => handleEdit(box, event)}
           >
             <i className="fas fa-pen" />
