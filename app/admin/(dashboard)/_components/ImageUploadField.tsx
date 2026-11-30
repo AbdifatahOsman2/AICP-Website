@@ -1,17 +1,14 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
-import { getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
-import { auth, storage } from '@/lib/firebaseClient';
+import React, { useRef, useState } from 'react';
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB (matches storage.rules)
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 interface ImageUploadFieldProps {
   label: string;
   hint?: string;
   value: string;
-  storagePathPrefix: string; // e.g. "site/hero" or "announcements/item-1"
+  storagePathPrefix: string;
   onChange: (nextUrl: string, nextStoragePath?: string) => void;
   fallbackPath?: string;
 }
@@ -25,16 +22,9 @@ export function ImageUploadField({
   fallbackPath,
 }: ImageUploadFieldProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const requestRef = useRef<XMLHttpRequest | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [uploadError, setUploadError] = useState('');
-  const [hasClientAuth, setHasClientAuth] = useState<boolean>(Boolean(auth.currentUser));
-
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, user => {
-      setHasClientAuth(Boolean(user));
-    });
-    return unsub;
-  }, []);
 
   function handleFileSelected(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -53,43 +43,57 @@ export function ImageUploadField({
       return;
     }
 
-    if (!auth.currentUser) {
-      setUploadError('Firebase uploader session is not active in this browser tab. Log out and sign back in via your secret login URL to upload files.');
-      return;
-    }
+    requestRef.current?.abort();
+    const body = new FormData();
+    body.append('file', file);
+    body.append('prefix', storagePathPrefix);
 
-    const ext = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'webp';
-    const safePrefix = storagePathPrefix.replace(/[^a-zA-Z0-9/_-]/g, '-');
-    const objectPath = `${safePrefix}-${Date.now()}.${ext}`;
-    const storageRef = ref(storage, objectPath);
-
+    const xhr = new XMLHttpRequest();
+    requestRef.current = xhr;
+    xhr.open('POST', '/api/admin/upload');
+    xhr.withCredentials = true;
+    xhr.timeout = 60000;
     setProgress(0);
-    const task = uploadBytesResumable(storageRef, file, {
-      contentType: file.type,
-      cacheControl: 'public, max-age=31536000',
-    });
 
-    task.on(
-      'state_changed',
-      snapshot => {
-        const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
-        setProgress(pct);
-      },
-      err => {
-        setProgress(null);
-        setUploadError(err.message || 'Upload failed. Existing image was kept.');
-      },
-      async () => {
-        try {
-          const url = await getDownloadURL(task.snapshot.ref);
-          setProgress(null);
-          onChange(url, objectPath);
-        } catch {
-          setProgress(null);
-          setUploadError('Uploaded file, but failed to retrieve download URL.');
-        }
+    xhr.upload.onprogress = event => {
+      if (!event.lengthComputable || event.total === 0) return;
+      setProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)));
+    };
+
+    xhr.onerror = () => {
+      setProgress(null);
+      setUploadError('Upload failed. Existing image was kept.');
+    };
+
+    xhr.ontimeout = () => {
+      setProgress(null);
+      setUploadError('Upload timed out. Existing image was kept.');
+    };
+
+    xhr.onabort = () => {
+      setProgress(null);
+    };
+
+    xhr.onload = () => {
+      setProgress(null);
+      let payload: { url?: string; path?: string; error?: string } = {};
+      try {
+        payload = JSON.parse(xhr.responseText) as { url?: string; path?: string; error?: string };
+      } catch {
+        payload = {};
       }
-    );
+      if (xhr.status === 401) {
+        setUploadError(payload.error || 'Sign in again before uploading a photo.');
+        return;
+      }
+      if (xhr.status < 200 || xhr.status >= 300 || !payload.url) {
+        setUploadError(payload.error || 'Upload failed. Existing image was kept.');
+        return;
+      }
+      onChange(payload.url, payload.path);
+    };
+
+    xhr.send(body);
   }
 
   return (
@@ -136,7 +140,7 @@ export function ImageUploadField({
 
           {progress !== null && (
             <div className="upload-progress-track">
-              <div className="upload-progress-bar" style={{ width: `${progress}%` }} />
+              <div className="upload-progress-bar" style={{ width: `${Math.max(progress, 8)}%` }} />
             </div>
           )}
 
@@ -147,12 +151,6 @@ export function ImageUploadField({
             onChange={e => onChange(e.target.value)}
             placeholder="/hero.webp or https://firebasestorage..."
           />
-
-          {!hasClientAuth && (
-            <span className="admin-hint" style={{ color: '#f3c677' }}>
-              Note: Re-sign in via your secret login URL if uploading new files to Firebase Storage fails.
-            </span>
-          )}
 
           {uploadError && (
             <span className="admin-hint" style={{ color: '#f08a92' }}>

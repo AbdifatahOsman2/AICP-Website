@@ -99,11 +99,20 @@
 }
 .cms-section-edit-btn i { font-size: 0.72rem; }
 
-/* Nav sits on top of the hero, so its edit control hangs just under the bar on the left. */
+/* Stays on the top edge of the preview. Scroll cannot drag it down with the nav. */
 .cms-section-edit-btn.is-below-start {
-  top: 96px;
+  position: fixed;
+  top: 8px;
   right: auto;
   left: 16px;
+  z-index: 1100;
+}
+
+@media (max-width: 768px) {
+  .cms-section-edit-btn.is-below-start {
+    top: 8px;
+    left: 8px;
+  }
 }
 
 html.cms-preview [data-cms-region] {

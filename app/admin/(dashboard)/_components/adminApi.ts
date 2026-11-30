@@ -55,19 +55,3 @@ export async function deleteCmsItem(
     throw new Error(payload.error ?? 'Failed to delete item.');
   }
 }
-
-export async function seedCmsDefaults(force = false): Promise<{
-  seededCollections: string[];
-  skippedCollections: string[];
-}> {
-  const res = await fetch('/api/admin/seed', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ force }),
-  });
-  const payload = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(payload.error ?? 'Failed to seed Firestore.');
-  }
-  return payload;
-}

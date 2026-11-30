@@ -63,10 +63,11 @@ function PreviewOverlayActive() {
             data = {};
           }
         }
+        const pinned = getComputedStyle(el).position === 'fixed';
         result.push({
-          top: rect.top + window.scrollY,
-          left: rect.left + window.scrollX,
-          width: rect.width,
+          top: pinned ? 0 : rect.top + window.scrollY,
+          left: pinned ? 0 : rect.left + window.scrollX,
+          width: pinned ? window.innerWidth : rect.width,
           regionId: el.getAttribute('data-cms-region') || '',
           label: el.getAttribute('data-cms-label') || 'Edit',
           data,
@@ -97,9 +98,23 @@ function PreviewOverlayActive() {
     );
   }
 
+  const headerButtons = overlays.filter(box => box.place === 'below-start');
+  const sectionButtons = overlays.filter(box => box.place !== 'below-start');
+
   return (
     <>
-      {overlays.map(box => (
+      {headerButtons.map(box => (
+        <button
+          key={box.regionId}
+          type="button"
+          className="cms-section-edit-btn is-below-start"
+          onClick={event => handleEdit(box, event)}
+        >
+          <i className="fas fa-pen" />
+          Edit {box.label}
+        </button>
+      ))}
+      {sectionButtons.map(box => (
         <div
           key={box.regionId}
           style={{
@@ -113,7 +128,7 @@ function PreviewOverlayActive() {
         >
           <button
             type="button"
-            className={`cms-section-edit-btn${box.place === 'below-start' ? ' is-below-start' : ''}`}
+            className="cms-section-edit-btn"
             style={{ pointerEvents: 'all' }}
             onClick={event => handleEdit(box, event)}
           >

@@ -1,6 +1,32 @@
 {
   "announcements": [
     {
+      "id": "community-health-fair",
+      "title": "Community Health Fair",
+      "audience": "Community",
+      "category": "Health",
+      "icon": "fas fa-heartbeat",
+      "date": "Saturday, November 28 · 10 AM–4 PM",
+      "description": "Free health screenings, including blood pressure, BMI, and visual acuity, plus education on nutrition, medication, diabetes, hypertension, and cholesterol. Saturday, November 28, 10:00 AM–4:00 PM. Come talk with healthcare providers, get a free exam, and ask questions.",
+      "imageUrl": "/announcements/community-health-fair.png",
+      "href": "/community#announcements",
+      "order": 0,
+      "published": true
+    },
+    {
+      "id": "hoops-and-halaqah",
+      "title": "Hoops & Halaqah",
+      "audience": "Community",
+      "category": "Youth",
+      "icon": "fas fa-basketball-ball",
+      "date": "October 23, 2026 · 6:30–9:30 PM",
+      "description": "Ustadth Yusuf Masoud joins brothers ages 16 and up for Isha, halaqah, and hoops. October 23, 2026, 6:30–9:30 PM at Arizona Cultural Academy, 7810 S 42nd Pl, Phoenix, AZ 85042.",
+      "imageUrl": "/announcements/hoops-and-halaqah.png",
+      "href": "/community#announcements",
+      "order": 1,
+      "published": true
+    },
+    {
       "id": "community-bbq-bake-sale",
       "title": "Community BBQ & Halaqah",
       "audience": "Community",
@@ -10,7 +36,7 @@
       "description": "Join us for a community barbecue and halaqah, with drinks and a bake sale. Youth ages 13 and up are welcome at Al-Rahma Islamic Center of Phoenix.",
       "imageUrl": "/announcements/community-bbq-bake-sale.jpg",
       "href": "/community#announcements",
-      "order": 0,
+      "order": 2,
       "published": true
     },
     {
@@ -23,7 +49,7 @@
       "description": "A community barbecue and halaqah at Al-Rahma. Saturday from 4:00 to 7:00 PM. Open to youth ages 13 and up.",
       "imageUrl": "/announcements/community-bbq-halaqah.jpg",
       "href": "/community#announcements",
-      "order": 1,
+      "order": 3,
       "published": true
     },
     {
@@ -36,7 +62,7 @@
       "description": "Dr. Main Alqudah speaks on Islamic Finance 101, and Sh. Mowlid Ali on belonging and community. Dinner by Hilal Grill at Pearl's Banquet Hall in Mesa.",
       "imageUrl": "/announcements/annual-gala.jpg",
       "href": "/community#announcements",
-      "order": 2,
+      "order": 4,
       "published": true
     }
   ],

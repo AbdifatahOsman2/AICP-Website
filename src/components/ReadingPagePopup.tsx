@@ -1,12 +1,9 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { SiteSettings } from '@/lib/cmsTypes';
 import { Reading, readingPageImage, readingUsesFile } from '@/lib/readings';
 import { ReadingPalette, paletteFromPixels } from '@/lib/readingPalette';
-import { auth, storage } from '@/lib/firebaseClient';
 import { isCmsPreviewFrame } from './cmsPreviewMode';
 import { fetchCmsCollection, saveCmsItem } from '@/app/admin/(dashboard)/_components/adminApi';
 
@@ -72,13 +69,10 @@ export function ReadingPagePopup({ reading }: { reading: Reading }) {
   const [palette, setPalette] = useState<ReadingPalette | null>(reading.palette ?? null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [signedIn, setSignedIn] = useState(Boolean(auth.currentUser));
 
   useEffect(() => {
     setVisible(isCmsPreviewFrame());
   }, []);
-
-  useEffect(() => onAuthStateChanged(auth, user => setSignedIn(Boolean(user))), []);
 
   useEffect(() => {
     if (!open) return;
@@ -167,14 +161,14 @@ export function ReadingPagePopup({ reading }: { reading: Reading }) {
     try {
       let nextImage = imageUrl;
       if (imageFile) {
-        if (!auth.currentUser) {
-          throw new Error('Sign in again from the admin login page before uploading a photo.');
+        const body = new FormData();
+        body.append('file', imageFile);
+        const res = await fetch('/api/admin/upload', { method: 'POST', body });
+        const payload = await res.json().catch(() => ({})) as { url?: string; error?: string };
+        if (!res.ok || !payload.url) {
+          throw new Error(payload.error || 'Could not upload that photo.');
         }
-        const ext = imageFile.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'webp';
-        const objectPath = `readings/${reading.id}/page-${Date.now()}.${ext}`;
-        const stored = ref(storage, objectPath);
-        await uploadBytes(stored, imageFile, { contentType: imageFile.type, cacheControl: 'public, max-age=31536000' });
-        nextImage = await getDownloadURL(stored);
+        nextImage = payload.url;
       }
       const settings = await fetchCmsCollection<SiteSettings>('siteSettings');
       const readings = settings.readings.map(item => {
@@ -251,9 +245,6 @@ export function ReadingPagePopup({ reading }: { reading: Reading }) {
                 <span style={{ background: palette.heading }} />
                 <span style={{ background: palette.text }} />
               </div>
-            ) : null}
-            {!signedIn ? (
-              <p className="reading-edit-error">Sign in again from the admin login page before uploading a photo.</p>
             ) : null}
 
             <label className="reading-edit-label">

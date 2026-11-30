@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useCallback } from 'react';
-import { motion, useInView, Variants, useSpring, useMotionValue } from 'framer-motion';
+import { motion, Variants, useSpring, useMotionValue } from 'framer-motion';
 
 // ============================================
 // Shared Animation Config - Performance Optimized
@@ -11,23 +11,20 @@ import { motion, useInView, Variants, useSpring, useMotionValue } from 'framer-m
 // Custom easing as tuple type for TypeScript compatibility
 const easeOutExpo: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-// Consistent spring config for all interactive elements
-export const springConfig = {
+const springConfig = {
   stiffness: 400,
   damping: 30,
   mass: 0.8,
 };
 
-// Fast spring for micro-interactions (under 300ms)
-export const fastSpring = {
+const fastSpring = {
   type: 'spring' as const,
   stiffness: 500,
   damping: 30,
   mass: 0.5,
 };
 
-// Animation durations (kept under 300ms)
-export const durations = {
+const durations = {
   instant: 0.1,
   fast: 0.15,
   normal: 0.25,
@@ -44,14 +41,6 @@ export const fadeUp: Variants = {
       duration: 1.2,
       ease: easeOutExpo
     }
-  }
-};
-
-export const fadeIn: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { duration: 1, ease: 'easeOut' }
   }
 };
 
@@ -77,41 +66,6 @@ export const scaleIn: Variants = {
     }
   }
 };
-
-// Reusable Animation Wrapper
-interface FadeUpProps {
-  children: React.ReactNode;
-  delay?: number;
-  className?: string;
-}
-
-export function FadeUp({ children, delay = 0, className = '' }: FadeUpProps) {
-  const ref = React.useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-100px' });
-
-  return (
-    <motion.div
-      ref={ref}
-      initial="hidden"
-      animate={isInView ? 'visible' : 'hidden'}
-      variants={{
-        hidden: { opacity: 0, y: 60 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: {
-            duration: 1.2,
-            delay,
-            ease: easeOutExpo
-          }
-        }
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
 
 // ============================================
 // Magnetic Button Component
@@ -307,199 +261,4 @@ export function SuccessButton({
       )}
     </motion.button>
   );
-}
-
-// ============================================
-// Parallax Image Component
-// Subtle movement on scroll - home page only
-// ============================================
-interface ParallaxImageProps {
-  src: string;
-  alt: string;
-  speed?: number;
-  className?: string;
-}
-
-export function ParallaxImage({ src, alt, speed = 0.5, className = '' }: ParallaxImageProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const y = useMotionValue(0);
-
-  React.useEffect(() => {
-    const handleScroll = () => {
-      if (!ref.current) return;
-      const rect = ref.current.getBoundingClientRect();
-      const scrollProgress = -rect.top * speed * 0.1;
-      y.set(scrollProgress);
-    };
-
-    // Use passive listener for performance
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [speed, y]);
-
-  return (
-    <div ref={ref} className={`parallax-container ${className}`} style={{ overflow: 'hidden' }}>
-      <motion.img
-        src={src}
-        alt={alt}
-        style={{ y }}
-        className="parallax-image"
-      />
-    </div>
-  );
-}
-
-// ============================================
-// Pulse Animation for Prayer Times
-// Accessible pulsing indicator
-// ============================================
-interface PulseIndicatorProps {
-  active?: boolean;
-  color?: string;
-  size?: number;
-  ariaLabel?: string;
-}
-
-export function PulseIndicator({
-  active = true,
-  color = 'var(--secondary)',
-  size = 8,
-  ariaLabel = 'Active indicator'
-}: PulseIndicatorProps) {
-  if (!active) return null;
-
-  return (
-    <span
-      className="pulse-indicator"
-      role="status"
-      aria-label={ariaLabel}
-      style={{
-        width: size,
-        height: size,
-        backgroundColor: color,
-        borderRadius: '50%',
-        display: 'inline-block',
-        position: 'relative',
-      }}
-    >
-      <motion.span
-        style={{
-          position: 'absolute',
-          inset: -2,
-          borderRadius: '50%',
-          border: `2px solid ${color}`,
-        }}
-        animate={{
-          scale: [1, 1.8, 1],
-          opacity: [0.8, 0, 0.8],
-        }}
-        transition={{
-          duration: 2,
-          repeat: Infinity,
-          ease: 'easeOut',
-        }}
-        aria-hidden="true"
-      />
-    </span>
-  );
-}
-
-// ============================================
-// Jumu'ah Friday Banner Component
-// Shows 2 hours before Khutbah with live indicator
-// ============================================
-interface JumuahBannerProps {
-  khutbahTime?: string; // 24h format, e.g., "12:30"
-  className?: string;
-}
-
-export function JumuahBanner({ khutbahTime = '12:30', className = '' }: JumuahBannerProps) {
-  const [isVisible, setIsVisible] = useState(false);
-  const [countdown, setCountdown] = useState({ hours: 0, minutes: 0 });
-  const [isLive, setIsLive] = useState(false);
-
-  React.useEffect(() => {
-    const checkJumuah = () => {
-      const now = new Date();
-      const dayOfWeek = now.getDay(); // 0 = Sunday, 5 = Friday
-
-      if (dayOfWeek !== 5) {
-        setIsVisible(false);
-        return;
-      }
-
-      const [khutbahHour, khutbahMinute] = khutbahTime.split(':').map(Number);
-      const khutbahDate = new Date();
-      khutbahDate.setHours(khutbahHour, khutbahMinute, 0, 0);
-
-      const twoHoursBefore = new Date(khutbahDate.getTime() - 2 * 60 * 60 * 1000);
-      const thirtyMinutesAfter = new Date(khutbahDate.getTime() + 30 * 60 * 1000);
-
-      // Show banner 2 hours before until 30 min after
-      if (now >= twoHoursBefore && now <= thirtyMinutesAfter) {
-        setIsVisible(true);
-
-        // Check if currently during Khutbah (from start time to 30 min after)
-        if (now >= khutbahDate && now <= thirtyMinutesAfter) {
-          setIsLive(true);
-          setCountdown({ hours: 0, minutes: 0 });
-        } else {
-          setIsLive(false);
-          const diff = khutbahDate.getTime() - now.getTime();
-          const hours = Math.floor(diff / (1000 * 60 * 60));
-          const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-          setCountdown({ hours, minutes });
-        }
-      } else {
-        setIsVisible(false);
-      }
-    };
-
-    checkJumuah();
-    const interval = setInterval(checkJumuah, 60000); // Check every minute
-
-    return () => clearInterval(interval);
-  }, [khutbahTime]);
-
-  if (!isVisible) return null;
-
-  return (
-    <motion.div
-      className={`jumuah-banner ${className}`}
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -20 }}
-      transition={fastSpring}
-      role="banner"
-      aria-label={isLive ? 'Jumu\'ah prayer is happening now' : `Jumu'ah prayer starts in ${countdown.hours} hours and ${countdown.minutes} minutes`}
-    >
-      <div className="jumuah-banner-content">
-        {isLive ? (
-          <>
-            <span className="jumuah-live-indicator" aria-hidden="true">
-              <span className="jumuah-live-dot" />
-              LIVE
-            </span>
-            <span className="jumuah-text">Jumu'ah Khutbah is happening now</span>
-          </>
-        ) : (
-          <>
-            <i className="fas fa-mosque" aria-hidden="true" />
-            <span className="jumuah-text">
-              Jumu'ah in <strong>{countdown.hours}h {countdown.minutes}m</strong>
-            </span>
-          </>
-        )}
-        <span className="jumuah-time">Khutbah at {formatTime12h(khutbahTime)}</span>
-      </div>
-    </motion.div>
-  );
-}
-
-// Helper to format 24h to 12h
-function formatTime12h(time24: string): string {
-  const [hours, minutes] = time24.split(':').map(Number);
-  const period = hours >= 12 ? 'PM' : 'AM';
-  const hours12 = hours % 12 || 12;
-  return `${hours12}:${minutes.toString().padStart(2, '0')} ${period}`;
 }

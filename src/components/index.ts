@@ -12,17 +12,9 @@ export { PrayerTimesBar } from './PrayerTimesBar';
 export { StructuredData } from './StructuredData';
 export { CmsPreviewOverlay } from './CmsPreviewOverlay';
 export {
-  FadeUp,
   fadeUp,
-  fadeIn,
   staggerContainer,
   scaleIn,
   MagneticButton,
   SuccessButton,
-  ParallaxImage,
-  PulseIndicator,
-  JumuahBanner,
-  springConfig,
-  fastSpring,
-  durations
 } from './animations';
