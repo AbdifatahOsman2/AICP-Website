@@ -93,6 +93,54 @@
   letter-spacing: -0.01em;
 }
 
+.faq-question-text {
+  flex: 1;
+}
+
+.faq-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-right: 0.35rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #6a8fff;
+  color: white;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.faq-edit-btn:hover {
+  background: #5476ef;
+}
+
+.faq-edit-btn i {
+  font-size: 0.7rem;
+}
+
+.faq-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 1.25rem auto 0;
+  border-radius: 50%;
+  border: 1.5px dashed var(--primary);
+  background: white;
+  color: var(--primary);
+  font-size: 1.05rem;
+}
+
+.faq-add-btn:hover {
+  background: var(--primary);
+  color: var(--secondary);
+  border-style: solid;
+}
+
 /* FAQ Item (details/summary) */
 .faq-item {
   margin-bottom: 0.75rem;

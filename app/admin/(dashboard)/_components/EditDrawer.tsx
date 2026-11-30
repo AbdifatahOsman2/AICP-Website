@@ -298,15 +298,25 @@ export function EditDrawer({ regionId, initialData, onClose, onSaved, onOpenPage
         const settings = { ...form };
         delete settings.items;
         await saveCmsItem('siteSettings', settings, 'main');
+      } else if (region.kind === 'faq') {
+        const question = String(form.question ?? '').trim();
+        const answer = String(form.answer ?? '').trim();
+        if (!question || !answer) throw new Error('Both question and answer are required.');
+        const id = region.id && !region.id.startsWith('new:') ? region.id : undefined;
+        await saveCmsItem('faqItems', {
+          category: String(form.category ?? 'General').trim() || 'General',
+          question,
+          answer,
+          order: Number(form.order ?? 0),
+          published: true,
+        }, id);
       } else {
         const collection =
           region.kind === 'stat'
             ? 'stats'
             : region.kind === 'imam'
             ? 'imams'
-            : region.kind === 'program'
-            ? 'programs'
-            : 'faqItems';
+            : 'programs';
         await saveCmsItem(collection, form, region.id ?? undefined);
       }
 
@@ -319,22 +329,42 @@ export function EditDrawer({ regionId, initialData, onClose, onSaved, onOpenPage
   }, [region, form, finishSaved]);
 
   const handleDelete = useCallback(async () => {
-    if (!region || region.kind !== 'announcement' || !region.id) return;
+    if (!region?.id) return;
+    if (region.kind !== 'announcement' && region.kind !== 'faq') return;
     setSaving(true);
     setStatus(null);
     try {
-      const items = await fetchCmsCollection<Announcement[]>('announcements');
-      await syncItems(
-        'announcements',
-        items,
-        items.filter(item => item.id !== region.id),
-      );
-      finishSaved('Announcement deleted.');
+      if (region.kind === 'announcement') {
+        const items = await fetchCmsCollection<Announcement[]>('announcements');
+        await syncItems(
+          'announcements',
+          items,
+          items.filter(item => item.id !== region.id),
+        );
+        finishSaved('Announcement deleted.');
+        return;
+      }
+
+      if (form.builtin === true) {
+        const question = String(form.question ?? '').trim();
+        const answer = String(form.answer ?? '').trim();
+        if (!question || !answer) throw new Error('This question could not be removed.');
+        await saveCmsItem('faqItems', {
+          category: String(form.category ?? 'General').trim() || 'General',
+          question,
+          answer,
+          order: Number(form.order ?? 0),
+          published: false,
+        }, region.id);
+      } else {
+        await deleteCmsItem('faqItems', region.id);
+      }
+      finishSaved('Question deleted.');
     } catch (err: unknown) {
       setStatus({ type: 'error', text: err instanceof Error ? err.message : 'Delete failed.' });
       setSaving(false);
     }
-  }, [region, finishSaved]);
+  }, [region, form, finishSaved]);
 
   if (!regionId || !region) return null;
 
@@ -352,8 +382,13 @@ export function EditDrawer({ regionId, initialData, onClose, onSaved, onOpenPage
           <div className="drawer-header-left">
             <i className={getRegionIcon(region.kind)} />
             <div>
-              <div className="drawer-title">{region.label}</div>
-              {region.id && !isPopup && <div className="drawer-subtitle">{region.id}</div>}
+              <div className="drawer-title">
+                {region.kind === 'faq' && region.id?.startsWith('new:') ? 'New question' : region.label}
+              </div>
+              {region.kind === 'faq' && !region.id?.startsWith('new:') && (
+                <div className="drawer-subtitle">{String(form.category || 'Question')}</div>
+              )}
+              {region.kind !== 'faq' && region.id && !isPopup && <div className="drawer-subtitle">{region.id}</div>}
             </div>
           </div>
           <button className="drawer-close" onClick={onClose} title="Close">
@@ -397,7 +432,7 @@ export function EditDrawer({ regionId, initialData, onClose, onSaved, onOpenPage
         </div>
 
         <div className="drawer-footer">
-          {region.kind === 'announcement' && region.id && (
+          {((region.kind === 'announcement' && region.id) || (region.kind === 'faq' && region.id && !region.id.startsWith('new:'))) && (
             confirmDelete ? (
               <button type="button" className="admin-btn admin-btn-danger" onClick={handleDelete} disabled={saving || !ready}>
                 Confirm Delete
@@ -578,11 +613,14 @@ function ProgramFields({ form, setForm }: { form: Record<string, unknown>; setFo
 function FaqFields({ form, setForm }: { form: Record<string, unknown>; setForm: React.Dispatch<React.SetStateAction<Record<string, unknown>>> }) {
   return (
     <>
+      <F label="Category">
+        <input className="admin-input" value={String(form.category ?? '')} readOnly />
+      </F>
       <F label="Question">
         <input className="admin-input" value={String(form.question ?? '')} onChange={inp(form, setForm, 'question')} />
       </F>
-      <F label="Answer">
-        <textarea className="admin-textarea" rows={4} value={String(form.answer ?? '')} onChange={inp(form, setForm, 'answer')} />
+      <F label="Answer" hint="A link already in an answer can stay written as HTML.">
+        <textarea className="admin-textarea" rows={8} value={String(form.answer ?? '')} onChange={inp(form, setForm, 'answer')} />
       </F>
     </>
   );

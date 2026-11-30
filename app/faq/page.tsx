@@ -1,7 +1,9 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { Header, Footer, StructuredData } from '@/components';
-import { getPublishedFaqItemsFromFirestore, getSiteSettings, FaqItem as CmsFaqItem } from '@/lib/cms';
+import { CmsPreviewOverlay, Header, Footer, StructuredData } from '@/components';
+import { FaqBoard } from '@/components/FaqBoard';
+import { getFaqCatalogItems, getSiteSettings } from '@/lib/cms';
+import { mergeFaqCatalog } from '@/lib/faqCatalog';
 import '@/FAQ.css';
 
 export const revalidate = 60;
@@ -29,7 +31,6 @@ const MASJID_ADDRESS = '2916 E McDowell Rd, Unit 15, Phoenix, AZ 85008';
 interface FAQItem {
     question: string;
     answer: string;
-    isPlainText?: boolean;
 }
 
 interface FAQCategory {
@@ -607,34 +608,12 @@ const faqData: FAQCategory[] = [
     },
 ];
 
-function groupCmsFaqItems(items: CmsFaqItem[]): FAQCategory[] {
-    const groups = new Map<string, FAQItem[]>();
-    for (const item of items) {
-        const cat = item.category || 'Community Updates';
-        const list = groups.get(cat) ?? [];
-        list.push({ question: item.question, answer: item.answer, isPlainText: true });
-        groups.set(cat, list);
-    }
-    return Array.from(groups.entries()).map(([title, catItems]) => ({
-        title,
-        icon: 'fas fa-circle-question',
-        items: catItems,
-    }));
-}
-
 export default async function FAQPage() {
     const [cmsItems, settings] = await Promise.all([
-        getPublishedFaqItemsFromFirestore(),
+        getFaqCatalogItems(),
         getSiteSettings(),
     ]);
-
-    // If 10+ items are managed in Firestore, render exclusively from CMS;
-    // otherwise prepend newly added CMS FAQs ahead of the built-in catalog so nothing disappears.
-    const cmsCategories = groupCmsFaqItems(cmsItems);
-    const categoriesToRender: FAQCategory[] =
-        cmsItems.length >= 10
-            ? cmsCategories
-            : [...cmsCategories, ...faqData];
+    const categoriesToRender = mergeFaqCatalog(faqData, cmsItems);
 
     const activeSchema = {
         '@context': 'https://schema.org',
@@ -678,31 +657,7 @@ export default async function FAQPage() {
 
                 {/* FAQ Content */}
                 <section className="faq-content">
-                    {categoriesToRender.map((category, idx) => (
-                        <div key={`${category.title}-${idx}`} className="faq-category">
-                            <div className="faq-category-header">
-                                <div className="faq-category-icon">
-                                    <i className={category.icon}></i>
-                                </div>
-                                <h2 className="faq-category-title">{category.title}</h2>
-                            </div>
-                            {category.items.map((item) => (
-                                <details key={item.question} className="faq-item">
-                                    <summary className="faq-question">{item.question}</summary>
-                                    {item.isPlainText ? (
-                                        <div className="faq-answer">
-                                            <p>{item.answer}</p>
-                                        </div>
-                                    ) : (
-                                        <div
-                                            className="faq-answer"
-                                            dangerouslySetInnerHTML={{ __html: item.answer }}
-                                        />
-                                    )}
-                                </details>
-                            ))}
-                        </div>
-                    ))}
+                    <FaqBoard categories={categoriesToRender} />
                 </section>
 
                 {/* CTA */}
@@ -725,6 +680,7 @@ export default async function FAQPage() {
             </main>
 
             <Footer address={settings.address} phoneNumber={settings.phoneNumber} home={settings.home} />
+            <CmsPreviewOverlay />
         </div>
     );
 }

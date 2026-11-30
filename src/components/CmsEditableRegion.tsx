@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { isCmsPreviewFrame } from './cmsPreviewMode';
 
 interface CmsEditableRegionProps {
   regionId: string;
@@ -28,9 +29,7 @@ export function CmsEditableRegion({
   const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
-    const inIframe = window !== window.parent;
-    const hasParam = new URLSearchParams(window.location.search).has('cms_preview');
-    setIsPreview(inIframe && hasParam);
+    setIsPreview(isCmsPreviewFrame());
   }, []);
 
   if (!isPreview) {

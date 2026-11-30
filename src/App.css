@@ -551,6 +551,161 @@ h6 {
   box-sizing: border-box;
 }
 
+.hero.has-notice {
+  padding-top: calc(88px + 28px);
+}
+
+.home-notice {
+  position: fixed;
+  top: 88px;
+  left: 0;
+  right: 0;
+  z-index: 990;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 20px;
+  background: transparent;
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+  transition: background 0.5s var(--ease-out-expo), color 0.5s var(--ease-out-expo), box-shadow 0.5s var(--ease-out-expo), backdrop-filter 0.5s var(--ease-out-expo), -webkit-backdrop-filter 0.5s var(--ease-out-expo);
+}
+
+.home-notice.home-notice-scrolled {
+  background: rgba(8, 52, 117, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.home-notice.home-notice-theme-ramadan.home-notice-scrolled {
+  background: rgba(240, 197, 65, 0.95);
+  box-shadow: none;
+}
+
+.home-notice.home-notice-theme-ramadan.home-notice-scrolled,
+.home-notice.home-notice-theme-ramadan.home-notice-scrolled .home-notice-jumuah,
+.home-notice.home-notice-theme-ramadan.home-notice-scrolled .home-notice-announcement,
+.home-notice.home-notice-theme-ramadan.home-notice-scrolled .home-notice-announcement strong,
+.home-notice.home-notice-theme-ramadan.home-notice-scrolled .home-notice-jumuah i,
+.home-notice.home-notice-theme-ramadan.home-notice-scrolled .home-notice-time,
+.home-notice.home-notice-theme-ramadan.home-notice-scrolled .home-notice-kicker,
+.home-notice.home-notice-theme-ramadan.home-notice-scrolled .home-notice-edit {
+  color: var(--primary);
+}
+
+.home-notice.home-notice-theme-ramadan.home-notice-scrolled .home-notice-divider {
+  background: rgba(8, 52, 117, 0.35);
+}
+
+.home-notice.home-notice-theme-eid.home-notice-scrolled {
+  background: rgba(8, 62, 42, 0.94);
+  box-shadow: none;
+}
+
+.home-notice-jumuah,
+.home-notice-announcement,
+.home-notice-edit,
+.home-notice-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font: inherit;
+  text-decoration: none;
+}
+
+.home-notice-jumuah {
+  flex-shrink: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.home-notice-jumuah i {
+  font-size: 0.72rem;
+}
+
+.home-notice-jumuah i,
+.home-notice-time,
+.home-notice-kicker {
+  color: var(--secondary);
+}
+
+.home-notice-time {
+  font-weight: 700;
+}
+
+.home-notice-divider {
+  width: 1px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+}
+
+.home-notice-announcement {
+  min-width: 0;
+  max-width: min(640px, 62vw);
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.home-notice-kicker,
+.home-notice-announcement strong {
+  flex-shrink: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.home-notice-announcement strong {
+  min-width: 0;
+  flex-shrink: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-notice-chevron {
+  flex-shrink: 0;
+  font-size: 0.62rem;
+  opacity: 0.8;
+}
+
+.home-notice-edit,
+.home-notice-add {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px dashed rgba(240, 197, 65, 0.8);
+  background: transparent;
+  color: var(--secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.home-notice-add {
+  position: fixed;
+  top: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 990;
+  background: rgba(8, 16, 40, 0.72);
+}
+
+@media (max-width: 640px) {
+  .home-notice-announcement {
+    max-width: 62vw;
+  }
+}
+
 .hero-bg {
   position: absolute;
   inset: -10%;
@@ -569,6 +724,109 @@ h6 {
   inset: 0;
   background:
     linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 40%, rgba(0, 0, 0, 0.7) 100%);
+}
+
+/* Ramadan motifs hang in the hero and leave as the page scrolls. */
+.ramadan-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ramadan-ornament {
+  position: absolute;
+  width: var(--ornament-size);
+}
+
+.ramadan-ornament svg,
+.ramadan-spark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ramadan-ornament svg {
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.32));
+}
+
+.ramadan-ornament-drop {
+  display: block;
+  animation: ramadan-drop 1.25s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+.ramadan-ornament-sway {
+  display: block;
+  transform-origin: top center;
+  animation: ramadan-sway ease-in-out infinite;
+}
+
+.ramadan-spark {
+  position: absolute;
+  border-radius: 50%;
+  background: #f0c541;
+  box-shadow: 0 0 8px rgba(240, 197, 65, 0.85);
+  animation-name: ramadan-spark;
+  animation-timing-function: ease-in;
+  animation-iteration-count: infinite;
+}
+
+.ramadan-spark.is-star {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  animation-name: ramadan-twinkle;
+  animation-timing-function: ease-in-out;
+}
+
+.ramadan-spark:nth-child(odd):not(.is-star) {
+  animation-name: ramadan-spark-alt;
+}
+
+@keyframes ramadan-drop {
+  0% { transform: translate3d(0, -180px, 0); opacity: 0; }
+  18% { opacity: 1; }
+  58% { transform: translate3d(0, 14px, 0); }
+  76% { transform: translate3d(0, -7px, 0); }
+  90% { transform: translate3d(0, 4px, 0); }
+  100% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+
+@keyframes ramadan-sway {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(7px); }
+}
+
+@keyframes ramadan-spark {
+  0% { transform: translate3d(0, 10px, 0) scale(0.4); opacity: 0; }
+  18% { opacity: 0.9; }
+  100% { transform: translate3d(10px, -78px, 0) scale(1); opacity: 0; }
+}
+
+@keyframes ramadan-spark-alt {
+  0% { transform: translate3d(0, 8px, 0) scale(0.4); opacity: 0; }
+  18% { opacity: 0.75; }
+  100% { transform: translate3d(-12px, -64px, 0) scale(1); opacity: 0; }
+}
+
+@keyframes ramadan-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.82); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+@media (max-width: 720px) {
+  .ramadan-ornament.is-wide { display: none; }
+  .ramadan-ornament { width: calc(var(--ornament-size) * 0.72); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ramadan-ornament-drop,
+  .ramadan-ornament-sway,
+  .ramadan-spark {
+    animation: none;
+  }
+  .ramadan-spark { opacity: 0.45; }
 }
 
 .hero-content {
@@ -601,28 +859,6 @@ h6 {
   max-width: 600px;
   color: rgba(255, 255, 255, 0.85);
   text-shadow: 0 2px 20px rgba(0, 0, 0, 0.2);
-}
-
-.hero-add-announcement {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 9px 16px;
-  border-radius: 999px;
-  border: 1.5px dashed rgba(255, 255, 255, 0.75);
-  background: rgba(8, 16, 40, 0.55);
-  color: white;
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  cursor: pointer;
-  backdrop-filter: blur(8px);
-}
-
-.hero-add-announcement:hover {
-  background: rgba(8, 52, 117, 0.82);
-  border-style: solid;
 }
 
 .hero-buttons {
@@ -2490,100 +2726,56 @@ img.lazy-loading {
 /* ============================================
    Nav themes — the bar only. Hero artwork stays the same.
    ============================================ */
-.header.header-theme-ramadan,
 .header.header-theme-ramadan.header-scrolled {
-  background: rgba(18, 16, 46, 0.94);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: inset 0 -2px 0 rgba(232, 197, 107, 0.7);
+  background: rgba(240, 197, 65, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: none;
 }
-.header.header-theme-ramadan .donate-btn {
-  background: #e8c56b;
-  color: #1c1608;
+.header.header-theme-ramadan.header-scrolled .logo-name,
+.header.header-theme-ramadan.header-scrolled .nav-desktop a,
+.header.header-theme-ramadan.header-scrolled .nav-desktop a:hover,
+.header.header-theme-ramadan.header-scrolled .mobile-menu-btn,
+.header.header-theme-ramadan.header-scrolled .mobile-nav a {
+  color: var(--primary);
 }
-.header.header-theme-ramadan .nav-desktop a::before {
-  background: #e8c56b;
+.header.header-theme-ramadan.header-scrolled .logo-tagline {
+  color: rgba(8, 52, 117, 0.72);
+}
+.header.header-theme-ramadan.header-scrolled .nav-desktop a::before,
+.header.header-theme-ramadan.header-scrolled .nav-desktop a::after {
+  display: none;
+}
+.header.header-theme-ramadan.header-scrolled .logo-icon {
+  background: var(--primary);
+}
+.header.header-theme-ramadan.header-scrolled .logo-icon i {
+  color: var(--secondary);
+}
+.header.header-theme-ramadan.header-scrolled .donate-btn {
+  background: var(--primary);
+  color: var(--secondary);
+}
+.header.header-theme-ramadan.header-scrolled .donate-btn i {
+  color: var(--secondary);
+}
+.header.header-theme-ramadan.header-scrolled .donate-btn:hover {
+  background: var(--primary-dark);
+  box-shadow: none;
+}
+.header.header-theme-ramadan.header-scrolled .mobile-nav a {
+  border-bottom-color: transparent;
 }
 .header.header-theme-ramadan .mobile-menu {
-  background: rgba(18, 16, 46, 0.96);
+  background: rgba(240, 197, 65, 0.98);
 }
 
-.header.header-theme-eid,
 .header.header-theme-eid.header-scrolled {
   background: rgba(8, 62, 42, 0.94);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: inset 0 -2px 0 rgba(240, 197, 65, 0.75);
-}
-.header.header-theme-eid .donate-btn {
-  background: #f0c541;
-  color: #083475;
-}
-.header.header-theme-eid .nav-desktop a::before {
-  background: #f0c541;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: none;
 }
 .header.header-theme-eid .mobile-menu {
   background: rgba(8, 62, 42, 0.96);
-}
-
-.hero-feature {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: min(640px, 100%);
-  padding: 12px 14px;
-  text-align: left;
-  text-decoration: none;
-  color: white;
-  border-radius: 16px;
-  background: rgba(8, 16, 32, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.7);
-  cursor: pointer;
-  font: inherit;
-}
-.hero-feature img {
-  width: 250px;
-  height: 332px;
-  object-fit: contain;
-  object-position: center;
-  border-radius: 12px;
-  background: #071433;
-  flex-shrink: 0;
-}
-.hero-feature-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-.hero-feature-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #f0d78c;
-}
-.hero-feature strong {
-  font-size: 0.98rem;
-  line-height: 1.25;
-}
-.hero-feature-text {
-  font-size: 0.82rem;
-  line-height: 1.45;
-  color: rgba(255, 255, 255, 0.82);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-@media (max-width: 640px) {
-  .hero-feature img {
-    width: 148px;
-    height: 196px;
-  }
 }

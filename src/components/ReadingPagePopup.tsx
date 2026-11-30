@@ -7,6 +7,7 @@ import { SiteSettings } from '@/lib/cmsTypes';
 import { Reading, readingPageImage, readingUsesFile } from '@/lib/readings';
 import { ReadingPalette, paletteFromPixels } from '@/lib/readingPalette';
 import { auth, storage } from '@/lib/firebaseClient';
+import { isCmsPreviewFrame } from './cmsPreviewMode';
 import { fetchCmsCollection, saveCmsItem } from '@/app/admin/(dashboard)/_components/adminApi';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -74,9 +75,7 @@ export function ReadingPagePopup({ reading }: { reading: Reading }) {
   const [signedIn, setSignedIn] = useState(Boolean(auth.currentUser));
 
   useEffect(() => {
-    const inEditor = window !== window.parent
-      && new URLSearchParams(window.location.search).has('cms_preview');
-    setVisible(inEditor);
+    setVisible(isCmsPreviewFrame());
   }, []);
 
   useEffect(() => onAuthStateChanged(auth, user => setSignedIn(Boolean(user))), []);

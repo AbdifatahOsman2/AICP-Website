@@ -220,7 +220,6 @@ const CommunityPage: React.FC<CommunityPageProps> = ({
               variants={staggerContainer}
             >
               {announcements.map(item => {
-                const iconClass = item.icon || 'fas fa-bullhorn';
                 const image = safeHref(item.imageUrl, '');
 
                 return (
@@ -231,22 +230,23 @@ const CommunityPage: React.FC<CommunityPageProps> = ({
                     variants={cardVariants}
                     onClick={() => setOpenAnnouncement(item)}
                   >
-                    {image ? <img className="announcement-box-image" src={image} alt="" /> : null}
-                    <div className="announcement-box-top">
-                      <div className="announcement-icon-badge" aria-hidden="true">
-                        <i className={iconClass}></i>
-                      </div>
-
-                      {item.date && (
+                    {image ? (
+                      <img className="announcement-box-image" src={image} alt="" />
+                    ) : (
+                      <span className="announcement-box-fallback" aria-hidden="true" />
+                    )}
+                    <span className="announcement-box-copy">
+                      {item.date ? (
                         <span className="announcement-date-pill">
                           <i className="far fa-clock" aria-hidden="true"></i>
                           {item.date}
                         </span>
-                      )}
-                    </div>
-
-                    <h3 className="announcement-box-title">{item.title}</h3>
-                    <p className="announcement-box-description">{item.description}</p>
+                      ) : null}
+                      <h3 className="announcement-box-title">{item.title}</h3>
+                      {item.description ? (
+                        <p className="announcement-box-description">{item.description}</p>
+                      ) : null}
+                    </span>
                   </motion.button>
                 );
               })}

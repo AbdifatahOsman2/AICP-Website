@@ -12,6 +12,11 @@ interface CmsRegionMessage {
   isCollection?: boolean;
 }
 
+interface CmsNavigateMessage {
+  type: 'cms:navigate';
+  path: string;
+}
+
 const PAGES = [
   { label: 'Home ( / )',        path: '/' },
   { label: 'Blessed Hour',     path: '/blessed-hour' },
@@ -35,6 +40,7 @@ const READING_PAGES = [
 export default function VisualPreviewClient() {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [activePage, setActivePage] = useState('/');
+  const [framePath, setFramePath] = useState('/');
   const [iframeKey, setIframeKey] = useState(0); // bump to reload iframe
   const [loading, setLoading] = useState(true);
   const [activeRegion, setActiveRegion] = useState<string | null>(null);
@@ -53,7 +59,12 @@ export default function VisualPreviewClient() {
     };
     function onMessage(evt: MessageEvent) {
       if (evt.origin !== window.location.origin) return;
-      const msg = evt.data as CmsRegionMessage;
+      const data = evt.data as CmsRegionMessage | CmsNavigateMessage;
+      if (data?.type === 'cms:navigate' && typeof data.path === 'string' && data.path.startsWith('/')) {
+        setActivePage(data.path);
+        return;
+      }
+      const msg = data as CmsRegionMessage;
       if (msg?.type !== 'cms:edit') return;
 
       if (msg.regionId.startsWith('reading-page:')) return;
@@ -80,29 +91,56 @@ export default function VisualPreviewClient() {
 
   /* ── Reload iframe after save ── */
   const handleSaved = useCallback(() => {
+    setLoading(true);
+    const frame = iframeRef.current?.contentWindow;
+    if (frame) {
+      frame.location.reload();
+      return;
+    }
     setIframeKey(k => k + 1);
   }, []);
 
   /* ── Build iframe src with preview flag ── */
-  const iframeSrc = `${activePage}${activePage.includes('?') ? '&' : '?'}cms_preview=1`;
+  const iframeSrc = `${framePath}${framePath.includes('?') ? '&' : '?'}cms_preview=1`;
+  const pageChoices = PAGES.some(page => page.path === activePage)
+    ? PAGES
+    : [...PAGES, { label: activePage, path: activePage }];
 
-  function handlePageChange(e: React.ChangeEvent<HTMLSelectElement>) {
-    setActivePage(e.target.value);
+  function loadFrame(path: string) {
+    setActivePage(path);
+    setFramePath(path);
     setLoading(true);
     setIframeKey(k => k + 1);
   }
 
+  function handlePageChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    loadFrame(e.target.value);
+  }
+
   function reload() {
     setLoading(true);
+    const frame = iframeRef.current?.contentWindow;
+    if (frame) {
+      frame.location.reload();
+      return;
+    }
     setIframeKey(k => k + 1);
+  }
+
+  function syncFramePage() {
+    setLoading(false);
+    try {
+      const path = iframeRef.current?.contentWindow?.location.pathname || '';
+      if (path.startsWith('/')) setActivePage(current => (current === path ? current : path));
+    } catch {
+      /* the preview stays on the last page the editor opened */
+    }
   }
 
   function openPage(path: string) {
     setActiveRegion(null);
     setPreviewMode(true);
-    setActivePage(path);
-    setLoading(true);
-    setIframeKey(k => k + 1);
+    loadFrame(path);
   }
 
   return (
@@ -122,7 +160,7 @@ export default function VisualPreviewClient() {
               value={activePage}
               onChange={handlePageChange}
             >
-              {PAGES.map(p => (
+              {pageChoices.map(p => (
                 <option key={p.path} value={p.path}>{p.label}</option>
               ))}
             </select>
@@ -186,7 +224,7 @@ export default function VisualPreviewClient() {
               src={iframeSrc}
               className="visual-editor-iframe"
               title="Site preview"
-              onLoad={() => setLoading(false)}
+              onLoad={syncFramePage}
               sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
             />
           </div>
@@ -338,11 +376,11 @@ function RegionList({
     ? [homeGroup]
     : activePage === '/community'
       ? [communityGroup]
-      : pageGroups[activePage]
-        ? pageGroups[activePage]
-        : readingPage
-          ? []
-          : otherGroups;
+    : pageGroups[activePage]
+      ? pageGroups[activePage]
+      : readingPage || activePage === '/faq'
+        ? []
+        : otherGroups;
 
   return (
     <div className="region-list">
@@ -366,6 +404,8 @@ function RegionList({
       <p className="admin-hint" style={{ marginTop: '1rem' }}>
         {readingPage
           ? 'Switch to Preview and use Edit page on the article. That popup sets the photo, and the page colors follow the photo.'
+          : activePage === '/faq'
+            ? 'Switch to Preview. Edit sits on each question, and the plus under a category adds a question and answer there.'
           : activePage === '/community'
             ? 'Announcement cards are managed on the Announcements page. Gallery photos stay in place for Instagram.'
             : pageGroups[activePage]

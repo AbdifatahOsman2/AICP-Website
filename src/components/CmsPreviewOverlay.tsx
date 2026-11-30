@@ -7,6 +7,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import '@/src/cms-preview.css';
+import { isCmsPreviewFrame, keepCmsPreviewOnClicks } from './cmsPreviewMode';
 
 interface OverlayBox {
   top: number;
@@ -22,12 +23,18 @@ export function CmsPreviewOverlay() {
   const [isPreview, setIsPreview] = useState(false);
 
   useEffect(() => {
-    const inIframe = window !== window.parent;
-    const hasParam = new URLSearchParams(window.location.search).has('cms_preview');
-    if (!(inIframe && hasParam)) return;
+    if (!isCmsPreviewFrame()) return;
     setIsPreview(true);
     document.documentElement.classList.add('cms-preview');
-    return () => document.documentElement.classList.remove('cms-preview');
+    const stopClicks = keepCmsPreviewOnClicks();
+    window.parent.postMessage(
+      { type: 'cms:navigate', path: window.location.pathname },
+      window.location.origin,
+    );
+    return () => {
+      stopClicks();
+      document.documentElement.classList.remove('cms-preview');
+    };
   }, []);
 
   if (!isPreview) return null;

@@ -274,23 +274,22 @@ export const getPrograms = unstable_cache(
 );
 
 /**
- * Returns FAQ items only when Firestore actually has published FAQ documents;
- * returns [] if Firestore isn't seeded so /faq can render its full built-in FAQ catalog.
+ * Saved FAQ edits, added questions, and removed built-in questions.
+ * Unpublished docs stay in the list so a removed built-in question stays removed.
+ * An empty collection means the page shows its built-in catalog unchanged.
  */
-export const getPublishedFaqItemsFromFirestore = unstable_cache(
+export const getFaqCatalogItems = unstable_cache(
   async (): Promise<FaqItem[]> => {
     if (!isFirebaseAdminConfigured()) return [];
     try {
       const snap = await getAdminDb().collection('faqItems').orderBy('order').get();
       if (snap.empty) return [];
-      return snap.docs
-        .map(doc => mapFaqItem(doc.id, doc.data()))
-        .filter(item => item.published);
+      return snap.docs.map(doc => mapFaqItem(doc.id, doc.data()));
     } catch {
       return [];
     }
   },
-  ['cms-faq'],
+  ['cms-faq-catalog'],
   { revalidate: 60, tags: ['cms'] }
 );
 
