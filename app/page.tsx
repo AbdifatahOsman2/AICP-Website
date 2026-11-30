@@ -11,7 +11,11 @@ import {
     NewsletterSection,
     Footer,
     StructuredData,
+    CmsPreviewOverlay,
 } from '@/components';
+import { getAnnouncements, getSiteSettings, getStats } from '@/lib/cms';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
     description:
@@ -21,20 +25,51 @@ export const metadata: Metadata = {
     alternates: { canonical: 'https://masjidal-rahma.com/' },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+    const [settings, announcements, stats] = await Promise.all([
+        getSiteSettings(),
+        getAnnouncements(),
+        getStats(),
+    ]);
+
     return (
-        <div className="app">
+        <div className="app" style={{ position: 'relative' }}>
             <StructuredData breadcrumbs={[{ name: 'Home', url: '/' }]} />
-            <Header />
-            <HeroSection />
-            <QuoteSection />
-            <StatsSection />
-            <MadrasahSection />
-            <StorySection />
-            <UpdatesSection />
-            <ConnectSection />
-            <NewsletterSection />
-            <Footer />
+            <Header donationUrl={settings.donationUrl} home={settings.home} cmsPreview />
+            <HeroSection
+                heroTitle={settings.heroTitle}
+                heroSubtitle={settings.heroSubtitle}
+                khutbahTime={settings.khutbahTime}
+                heroImageUrl={settings.heroImageUrl}
+                phoneNumber={settings.phoneNumber}
+                home={settings.home}
+                featured={announcements.find(item => item.id === settings.home.heroAnnouncementId) ?? null}
+                cmsPreview
+            />
+            <QuoteSection home={settings.home} cmsPreview />
+            <StatsSection stats={stats} cmsPreview />
+            <MadrasahSection imageUrl={settings.educationImageUrl} home={settings.home} cmsPreview />
+            <StorySection
+                plansImageUrl={settings.plansImageUrl}
+                sideImageUrl={settings.sideImageUrl}
+                home={settings.home}
+                cmsPreview
+            />
+            <UpdatesSection readings={settings.readings} home={settings.home} cmsPreview />
+            <ConnectSection
+                phoneNumber={settings.phoneNumber}
+                address={settings.address}
+                home={settings.home}
+                cmsPreview
+            />
+            <NewsletterSection home={settings.home} cmsPreview />
+            <Footer
+                address={settings.address}
+                phoneNumber={settings.phoneNumber}
+                home={settings.home}
+                cmsPreview
+            />
+            <CmsPreviewOverlay />
         </div>
     );
 }

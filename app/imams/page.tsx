@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import Imams from '@/page-components/Imams';
+import { getImams, getSiteSettings } from '@/lib/cms';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
     title: 'Our Imams & Scholars',
@@ -10,6 +13,10 @@ export const metadata: Metadata = {
     alternates: { canonical: 'https://masjidal-rahma.com/imams' },
 };
 
-export default function Page() {
-    return <Imams />;
+export default async function Page() {
+    const [imams, settings] = await Promise.all([
+        getImams(),
+        getSiteSettings(),
+    ]);
+    return <Imams imams={imams} phoneNumber={settings.phoneNumber} />;
 }

@@ -6,6 +6,7 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /_next/
+Disallow: /admin/
 
 # OpenAI / ChatGPT
 User-agent: GPTBot

@@ -547,6 +547,8 @@ h6 {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  padding-top: 88px;
+  box-sizing: border-box;
 }
 
 .hero-bg {
@@ -576,9 +578,11 @@ h6 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 28px;
-  padding: 140px 24px 220px;
-  max-width: 1000px;
+  justify-content: center;
+  gap: clamp(22px, 2.8vh, 36px);
+  padding: 16px 24px 28px;
+  width: min(1100px, 100%);
+  max-width: 1100px;
   color: white;
 }
 
@@ -599,22 +603,42 @@ h6 {
   text-shadow: 0 2px 20px rgba(0, 0, 0, 0.2);
 }
 
+.hero-add-announcement {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.75);
+  background: rgba(8, 16, 40, 0.55);
+  color: white;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.hero-add-announcement:hover {
+  background: rgba(8, 52, 117, 0.82);
+  border-style: solid;
+}
+
 .hero-buttons {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 16px;
-  margin-top: 20px;
+  margin: 0;
 }
 
-/* Prayer Times Bar - Gallery Style */
+/* Prayer times sit in the hero stack so the gap matches the title, subtitle, and buttons. */
 .prayer-bar-wrapper {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  position: relative;
+  width: 100%;
   z-index: 20;
-  padding: clamp(1.5rem, 4vw, 3rem);
+  padding: 0;
 }
 
 .prayer-bar {
@@ -847,7 +871,7 @@ h6 {
   }
 
   .hero-content {
-    padding-bottom: 80px;
+    padding-bottom: 28px;
   }
 }
 
@@ -1775,6 +1799,17 @@ h6 {
   transition: color var(--transition-fast);
 }
 
+.footer-aid-link {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #083475;
+  text-decoration: none;
+}
+
+.footer-aid-link:hover {
+  text-decoration: underline;
+}
+
 .footer-bottom-links a:hover {
   color: var(--charcoal);
 }
@@ -2180,6 +2215,30 @@ h6 {
   color: rgba(26, 26, 26, 0.4);
 }
 
+.about-footer-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (min-width: 768px) {
+  .about-footer-note {
+    align-items: flex-end;
+  }
+}
+
+.about-footer-aid {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary, #083475);
+  text-decoration: none;
+}
+
+.about-footer-aid:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 768px) {
   .about-nav-links {
     display: none;
@@ -2437,4 +2496,105 @@ img[loading="lazy"] {
 
 img.lazy-loading {
   opacity: 0;
+}
+
+/* ============================================
+   Nav themes — the bar only. Hero artwork stays the same.
+   ============================================ */
+.header.header-theme-ramadan,
+.header.header-theme-ramadan.header-scrolled {
+  background: rgba(18, 16, 46, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: inset 0 -2px 0 rgba(232, 197, 107, 0.7);
+}
+.header.header-theme-ramadan .donate-btn {
+  background: #e8c56b;
+  color: #1c1608;
+}
+.header.header-theme-ramadan .nav-desktop a::before {
+  background: #e8c56b;
+}
+.header.header-theme-ramadan .mobile-menu {
+  background: rgba(18, 16, 46, 0.96);
+}
+
+.header.header-theme-eid,
+.header.header-theme-eid.header-scrolled {
+  background: rgba(8, 62, 42, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: inset 0 -2px 0 rgba(240, 197, 65, 0.75);
+}
+.header.header-theme-eid .donate-btn {
+  background: #f0c541;
+  color: #083475;
+}
+.header.header-theme-eid .nav-desktop a::before {
+  background: #f0c541;
+}
+.header.header-theme-eid .mobile-menu {
+  background: rgba(8, 62, 42, 0.96);
+}
+
+.hero-feature {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(640px, 100%);
+  padding: 12px 14px;
+  text-align: left;
+  text-decoration: none;
+  color: white;
+  border-radius: 16px;
+  background: rgba(8, 16, 32, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+  font: inherit;
+}
+.hero-feature img {
+  width: 250px;
+  height: 332px;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 12px;
+  background: #071433;
+  flex-shrink: 0;
+}
+.hero-feature-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.hero-feature-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f0d78c;
+}
+.hero-feature strong {
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+.hero-feature-text {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.82);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 640px) {
+  .hero-feature img {
+    width: 148px;
+    height: 196px;
+  }
 }

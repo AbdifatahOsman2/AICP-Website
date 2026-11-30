@@ -4,9 +4,28 @@ import React from 'react';
 import Link from 'next/link';
 import { motion, Variants, useInView } from 'framer-motion';
 import { StructuredData } from '../components/StructuredData';
+import { FALLBACK_PROGRAMS, FALLBACK_SITE_SETTINGS, Program, safeHref } from '../../lib/cmsTypes';
 import '../Education.css';
 
-const Education: React.FC = () => {
+interface EducationProps {
+  programs?: Program[];
+  class1ImageUrl?: string;
+  class2ImageUrl?: string;
+  appScreenshotImageUrl?: string;
+  phoneNumber?: string;
+}
+
+const Education: React.FC<EducationProps> = ({
+  programs = FALLBACK_PROGRAMS,
+  class1ImageUrl = FALLBACK_SITE_SETTINGS.class1ImageUrl,
+  class2ImageUrl = FALLBACK_SITE_SETTINGS.class2ImageUrl,
+  appScreenshotImageUrl = FALLBACK_SITE_SETTINGS.appScreenshotImageUrl,
+  phoneNumber = FALLBACK_SITE_SETTINGS.phoneNumber,
+}) => {
+  const resolvedClass1 = safeHref(class1ImageUrl, FALLBACK_SITE_SETTINGS.class1ImageUrl);
+  const resolvedClass2 = safeHref(class2ImageUrl, FALLBACK_SITE_SETTINGS.class2ImageUrl);
+  const resolvedAppScreenshot = safeHref(appScreenshotImageUrl, FALLBACK_SITE_SETTINGS.appScreenshotImageUrl);
+  const telDigits = (phoneNumber || FALLBACK_SITE_SETTINGS.phoneNumber).replace(/[^\d+]/g, '') || '+16025748750';
   const heroRef = React.useRef(null);
   const programsRef = React.useRef(null);
   const heroInView = useInView(heroRef, { once: true, margin: '-50px' });
@@ -37,33 +56,6 @@ const Education: React.FC = () => {
       transition: { duration: 1.2, ease: [0.25, 0.46, 0.45, 0.94] }
     }
   };
-
-  const programs = [
-    {
-      icon: 'fas fa-quran',
-      title: 'Quran Memorization',
-      description: 'Structured Hifz program with certified teachers guiding students through complete Quran memorization with proper Tajweed.',
-      ages: 'Ages 5-18'
-    },
-    {
-      icon: 'fas fa-language',
-      title: 'Arabic Language',
-      description: 'Comprehensive Arabic curriculum from beginner to advanced levels, focusing on reading, writing, and conversational skills.',
-      ages: 'All Ages'
-    },
-    {
-      icon: 'fas fa-book-reader',
-      title: 'Islamic Studies',
-      description: 'Age-appropriate lessons on Aqeedah, Fiqh, Seerah, and Islamic history to build a strong foundation of faith.',
-      ages: 'Ages 6-16'
-    },
-    {
-      icon: 'fas fa-mosque',
-      title: 'Weekend School',
-      description: 'Saturday and Sunday classes combining Quran, Arabic, and Islamic studies in a structured weekend program.',
-      ages: 'Ages 5-15'
-    }
-  ];
 
   const classFeatures = [
     {
@@ -136,10 +128,7 @@ const Education: React.FC = () => {
           initial="hidden"
           animate={heroInView ? 'visible' : 'hidden'}
         >
-          <picture>
-            <source srcSet="/class2.webp" type="image/webp" />
-            <img src="/class2.webp" alt="Students learning at AICP" loading="lazy" decoding="async" />
-          </picture>
+          <img src={resolvedClass2} alt="Students learning at AICP" loading="lazy" decoding="async" />
           <div className="about-image-overlay"></div>
           <div className="about-image-caption">
             <span className="about-image-title">Weekend Madrasah</span>
@@ -287,10 +276,7 @@ const Education: React.FC = () => {
               className="edu-schedule-image"
               variants={scaleIn}
             >
-              <picture>
-                <source srcSet="/class1.webp" type="image/webp" />
-                <img src="/class1.webp" alt="AICP Learning Environment" loading="lazy" decoding="async" />
-              </picture>
+              <img src={resolvedClass1} alt="AICP Learning Environment" loading="lazy" decoding="async" />
             </motion.div>
           </motion.div>
         </div>
@@ -335,10 +321,7 @@ const Education: React.FC = () => {
               variants={scaleIn}
             >
               <div className="edu-phone-frame">
-                <picture>
-                  <source srcSet="/pic1 1.webp" type="image/webp" />
-                  <img src="/pic1 1.webp" alt="Alrhma Academy App" className="edu-phone-screenshot" loading="lazy" decoding="async" />
-                </picture>
+                <img src={resolvedAppScreenshot} alt="Alrhma Academy App" className="edu-phone-screenshot" loading="lazy" decoding="async" />
               </div>
             </motion.div>
           </motion.div>
@@ -374,7 +357,7 @@ const Education: React.FC = () => {
             transition={{ duration: 0.8, delay: 0.2 }}
           >
             <Link href="/register" className="edu-cta-btn-primary">Register Now</Link>
-            <a href="tel:+16025748750" className="edu-cta-btn-outline">
+            <a href={`tel:${telDigits}`} className="edu-cta-btn-outline">
               <i className="fas fa-phone"></i>
               Call Us
             </a>

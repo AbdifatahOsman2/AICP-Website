@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { motion, useInView } from 'framer-motion';
 import { StructuredData } from '../components/StructuredData';
+import { FALLBACK_SITE_SETTINGS, safeHref } from '../../lib/cmsTypes';
 import '../CommunityAid.css';
 
 interface Opportunity {
@@ -59,7 +60,17 @@ const opportunities: Opportunity[] = [
   }
 ];
 
-const CommunityAid: React.FC = () => {
+interface CommunityAidProps {
+  insideImageUrl?: string;
+  outsideCleaningImageUrl?: string;
+}
+
+const CommunityAid: React.FC<CommunityAidProps> = ({
+  insideImageUrl = FALLBACK_SITE_SETTINGS.insideImageUrl,
+  outsideCleaningImageUrl = FALLBACK_SITE_SETTINGS.outsideCleaningImageUrl,
+}) => {
+  const resolvedInside = safeHref(insideImageUrl, FALLBACK_SITE_SETTINGS.insideImageUrl);
+  const resolvedOutside = safeHref(outsideCleaningImageUrl, FALLBACK_SITE_SETTINGS.outsideCleaningImageUrl);
   const heroRef = React.useRef(null);
   const opportunitiesRef = React.useRef(null);
   const heroInView = useInView(heroRef, { once: true, margin: '-50px' });
@@ -106,10 +117,7 @@ const CommunityAid: React.FC = () => {
       {/* Hero Section with Image */}
       <section className="ca-hero" ref={heroRef}>
         <div className="ca-hero-image">
-          <picture>
-            <source srcSet="/inside.webp" type="image/webp" />
-            <img src="/inside.webp" alt="Inside Al Rahma Islamic Center" loading="lazy" decoding="async" />
-          </picture>
+          <img src={resolvedInside} alt="Inside Al Rahma Islamic Center" loading="lazy" decoding="async" />
           <div className="ca-hero-overlay"></div>
         </div>
         <motion.div
@@ -167,10 +175,7 @@ const CommunityAid: React.FC = () => {
               viewport={{ once: true }}
               transition={{ duration: 0.8 }}
             >
-              <picture>
-                <source srcSet="/Outside cleaning.webp" type="image/webp" />
-                <img src="/Outside cleaning.webp" alt="Community volunteers cleaning outside the masjid" loading="lazy" decoding="async" />
-              </picture>
+              <img src={resolvedOutside} alt="Community volunteers cleaning outside the masjid" loading="lazy" decoding="async" />
             </motion.div>
             <motion.div
               className="ca-featured-content"

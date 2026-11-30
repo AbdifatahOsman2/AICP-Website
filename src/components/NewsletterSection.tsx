@@ -3,8 +3,16 @@
 import React, { useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { staggerContainer, fadeUp, SuccessButton } from './animations';
+import { FALLBACK_HOME, HomeContent } from '../../lib/cmsTypes';
+import { cmsRegionAttrs } from './cmsRegionAttrs';
 
-export function NewsletterSection() {
+export function NewsletterSection({
+  home = FALLBACK_HOME,
+  cmsPreview = false,
+}: {
+  home?: HomeContent;
+  cmsPreview?: boolean;
+}) {
   const ref = React.useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
   const [email, setEmail] = useState('');
@@ -38,7 +46,18 @@ export function NewsletterSection() {
   };
 
   return (
-    <section className="newsletter-section" ref={ref}>
+    <section
+      className="newsletter-section"
+      ref={ref}
+      {...cmsRegionAttrs(cmsPreview, 'home:newsletter', 'Newsletter', {
+        home: {
+          newsletterTitle: home.newsletterTitle,
+          newsletterSubtitle: home.newsletterSubtitle,
+          newsletterPlaceholder: home.newsletterPlaceholder,
+          newsletterButton: home.newsletterButton,
+        },
+      })}
+    >
       <div className="newsletter-bg-shape"></div>
       <div className="container">
         <motion.div
@@ -48,10 +67,10 @@ export function NewsletterSection() {
           variants={staggerContainer}
         >
           <motion.h3 className="newsletter-title" variants={fadeUp}>
-            Stay Connected
+            {home.newsletterTitle}
           </motion.h3>
           <motion.p className="newsletter-subtitle" variants={fadeUp}>
-            Receive prayer times, event updates, and community news directly to your inbox.
+            {home.newsletterSubtitle}
           </motion.p>
           <motion.div
             className="newsletter-form"
@@ -60,7 +79,7 @@ export function NewsletterSection() {
             <input
               type="email"
               className="input"
-              placeholder="Enter your email address"
+              placeholder={home.newsletterPlaceholder}
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
@@ -76,7 +95,7 @@ export function NewsletterSection() {
               disabled={!email}
               ariaLabel="Subscribe to newsletter"
             >
-              Subscribe
+              {home.newsletterButton}
             </SuccessButton>
           </motion.div>
           {errorMsg && (

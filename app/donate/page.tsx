@@ -1,7 +1,10 @@
 import { redirect } from 'next/navigation';
-// Note: The original Donation page component is preserved at '@/page-components/Donation'
-// and can be restored here whenever needed.
+import { getSiteSettings, safeDonationUrl } from '@/lib/cms';
 
-export default function Page() {
-    redirect('https://donation.masjidal.com/Al-Rahma/campaign/');
+// Always read fresh redirect settings on demand while preserving the isolated external donation flow.
+export const dynamic = 'force-dynamic';
+
+export default async function Page() {
+    const settings = await getSiteSettings();
+    redirect(safeDonationUrl(settings.donationUrl));
 }

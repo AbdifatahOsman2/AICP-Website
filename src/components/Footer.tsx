@@ -3,51 +3,54 @@
 import React from 'react';
 import { motion, useInView } from 'framer-motion';
 import Link from 'next/link';
+import { FALLBACK_HOME, FALLBACK_SITE_SETTINGS, HomeContent, formatPhone, safeHref } from '../../lib/cmsTypes';
+import { FOOTER_COLUMNS, SOCIAL_LINKS } from '../../lib/siteChrome';
+import { cmsRegionAttrs } from './cmsRegionAttrs';
 
 const scrollToTop = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
-const footerLinks = {
-  discover: [
-    { label: 'About Us', href: '/about', isRoute: true },
-    { label: 'Our Imams', href: '/imams', isRoute: true },
-    { label: 'Islamic Calendar', href: '/islamic-calendar', isRoute: true },
-    {
-      label: 'Umrah Trip',
-      href: 'https://docs.google.com/forms/d/e/1FAIpQLSdRfwkyqlCYwuPavmeUS35uBj3znP2MRIokkkRK_Xa3jIDM2w/viewform?pli=1',
-      external: true,
-      isRoute: false,
-    },
-  ],
-  community: [
-    { label: 'Prayer Schedule', href: '/prayer-times', isRoute: true },
-    { label: 'Events', href: '/community', isRoute: true },
-    { label: 'Videos', href: 'https://www.youtube.com/channel/UCZhSVWVHK0vfxZOOKWA_-ZQ', external: true, isRoute: false },
-    { label: 'Contact Us', href: '/#contact', isRoute: true },
-  ],
-  resources: [
-    { label: 'Daily Prayers', href: '/prayer-times', isRoute: true },
-    { label: 'Islamic Education', href: '/education', isRoute: true },
-    { label: 'Community Aid', href: '/community-aid', isRoute: true },
-    { label: 'FAQ', href: '/faq', isRoute: true },
-  ],
-};
-
-const socialLinks = [
-  { icon: 'facebook-f', label: 'Facebook', href: 'https://www.facebook.com/AlRahmaAZ/' },
-  { icon: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/masjidalrahma/?hl=en' },
-  { icon: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/channel/UCZhSVWVHK0vfxZOOKWA_-ZQ' },
-];
-
-export function Footer() {
+export function Footer({
+  address = FALLBACK_SITE_SETTINGS.address,
+  phoneNumber = FALLBACK_SITE_SETTINGS.phoneNumber,
+  home = FALLBACK_HOME,
+  cmsPreview = false,
+}: {
+  address?: string;
+  phoneNumber?: string;
+  home?: HomeContent;
+  cmsPreview?: boolean;
+} = {}) {
   const ref = React.useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-50px' });
+  const { tel, display } = formatPhone(phoneNumber);
 
   return (
     <motion.footer
       className="footer"
       ref={ref}
+      {...cmsRegionAttrs(cmsPreview, 'home:footer', 'Footer', {
+        address,
+        phoneNumber,
+        home: {
+          footerLogoName: home.footerLogoName,
+          footerTagline: home.footerTagline,
+          footerDiscoverTitle: home.footerDiscoverTitle,
+          footerCommunityTitle: home.footerCommunityTitle,
+          footerResourcesTitle: home.footerResourcesTitle,
+          footerDiscoverLabels: home.footerDiscoverLabels,
+          footerCommunityLabels: home.footerCommunityLabels,
+          footerResourcesLabels: home.footerResourcesLabels,
+          footerCopyrightName: home.footerCopyrightName,
+          footerCredit: home.footerCredit,
+          footerAidLabel: home.footerAidLabel,
+          umrahUrl: home.umrahUrl,
+          facebookUrl: home.facebookUrl,
+          instagramUrl: home.instagramUrl,
+          youtubeUrl: home.youtubeUrl,
+        },
+      })}
       initial={{ opacity: 0 }}
       animate={isInView ? { opacity: 1 } : {}}
       transition={{ duration: 1 }}
@@ -60,22 +63,21 @@ export function Footer() {
                 <i className="fas fa-mosque"></i>
               </div>
               <div className="logo-text">
-                <span className="logo-name">Al Rahma</span>
-                <span className="logo-tagline">Islamic Center of Phoenix</span>
+                <span className="logo-name">{home.footerLogoName}</span>
+                <span className="logo-tagline">{home.footerTagline}</span>
               </div>
             </Link>
             <address className="footer-address">
-              2916 E McDowell Rd unit 15<br />
-              Phoenix, AZ 85008
+              {address || FALLBACK_SITE_SETTINGS.address}
             </address>
-            <a href="tel:+16025748750" className="footer-phone">
-              (602) 574-8750
+            <a href={`tel:${tel}`} className="footer-phone">
+              {display}
             </a>
             <div className="footer-social">
-              {socialLinks.map((social) => (
+              {SOCIAL_LINKS.map((social) => (
                 <motion.a
                   key={social.icon}
-                  href={social.href}
+                  href={safeHref(home[social.urlKey], FALLBACK_HOME[social.urlKey])}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={social.label}
@@ -89,102 +91,54 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="footer-links-column">
-            <h5 className="footer-links-title">Discover</h5>
-            {footerLinks.discover.map((link) =>
-              link.isRoute ? (
-                <motion.span key={link.label}>
-                  <Link href={link.href} className="footer-link" onClick={scrollToTop}>
-                    <motion.span
-                      whileHover={{ x: 4, color: '#083475' }}
-                      transition={{ duration: 0.3 }}
-                      style={{ display: 'inline-block' }}
-                    >
-                      {link.label}
+          {FOOTER_COLUMNS.map(column => (
+            <div className="footer-links-column" key={column.labelsKey}>
+              <h5 className="footer-links-title">{home[column.titleKey]}</h5>
+              {column.links.map((link, index) => {
+                const label = home[column.labelsKey][index] || FALLBACK_HOME[column.labelsKey][index];
+                const href = link.urlKey
+                  ? safeHref(home[link.urlKey], link.href)
+                  : link.href;
+                if (link.isRoute) {
+                  return (
+                    <motion.span key={href}>
+                      <Link href={href} className="footer-link" onClick={scrollToTop}>
+                        <motion.span
+                          whileHover={{ x: 4, color: '#083475' }}
+                          transition={{ duration: 0.3 }}
+                          style={{ display: 'inline-block' }}
+                        >
+                          {label}
+                        </motion.span>
+                      </Link>
                     </motion.span>
-                  </Link>
-                </motion.span>
-              ) : (
-                <motion.a
-                  key={link.label}
-                  href={link.href}
-                  target={(link as any).external ? '_blank' : undefined}
-                  rel={(link as any).external ? 'noopener noreferrer' : undefined}
-                  className="footer-link"
-                  whileHover={{ x: 4, color: '#083475' }}
-                  transition={{ duration: 0.3 }}
-                >
-                  {link.label}
-                </motion.a>
-              )
-            )}
-          </div>
-
-          <div className="footer-links-column">
-            <h5 className="footer-links-title">Community</h5>
-            {footerLinks.community.map((link) =>
-              link.isRoute ? (
-                <motion.span key={link.label}>
-                  <Link href={link.href} className="footer-link" onClick={scrollToTop}>
-                    <motion.span
-                      whileHover={{ x: 4, color: '#083475' }}
-                      transition={{ duration: 0.3 }}
-                      style={{ display: 'inline-block' }}
-                    >
-                      {link.label}
-                    </motion.span>
-                  </Link>
-                </motion.span>
-              ) : (
-                <motion.a
-                  key={link.label}
-                  href={link.href}
-                  target={(link as any).external ? '_blank' : undefined}
-                  rel={(link as any).external ? 'noopener noreferrer' : undefined}
-                  className="footer-link"
-                  whileHover={{ x: 4, color: '#083475' }}
-                  transition={{ duration: 0.3 }}
-                >
-                  {link.label}
-                </motion.a>
-              )
-            )}
-          </div>
-
-          <div className="footer-links-column">
-            <h5 className="footer-links-title">Resources</h5>
-            {footerLinks.resources.map((link) =>
-              link.isRoute ? (
-                <motion.span key={link.label}>
-                  <Link href={link.href} className="footer-link" onClick={scrollToTop}>
-                    <motion.span
-                      whileHover={{ x: 4, color: '#083475' }}
-                      transition={{ duration: 0.3 }}
-                      style={{ display: 'inline-block' }}
-                    >
-                      {link.label}
-                    </motion.span>
-                  </Link>
-                </motion.span>
-              ) : (
-                <motion.a
-                  key={link.label}
-                  href={link.href}
-                  className="footer-link"
-                  whileHover={{ x: 4, color: '#083475' }}
-                  transition={{ duration: 0.3 }}
-                >
-                  {link.label}
-                </motion.a>
-              )
-            )}
-          </div>
+                  );
+                }
+                return (
+                  <motion.a
+                    key={href}
+                    href={href}
+                    target={link.external ? '_blank' : undefined}
+                    rel={link.external ? 'noopener noreferrer' : undefined}
+                    className="footer-link"
+                    whileHover={{ x: 4, color: '#083475' }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    {label}
+                  </motion.a>
+                );
+              })}
+            </div>
+          ))}
         </div>
 
         <div className="footer-bottom">
-          <p>© {new Date().getFullYear()} Al Rahma Islamic Center of Phoenix. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {home.footerCopyrightName}. All rights reserved.</p>
+          <Link href="/community-aid" className="footer-aid-link" onClick={scrollToTop}>
+            {home.footerAidLabel}
+          </Link>
           <div className="footer-bottom-links">
-            <span>Designed & Developed with ❤️ by Usman</span>
+            <span>{home.footerCredit}</span>
           </div>
         </div>
       </div>

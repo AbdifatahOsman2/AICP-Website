@@ -1,0 +1,326 @@
+'use client';
+
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import { EditDrawer } from '../_components/EditDrawer';
+
+/** Message shape posted from public page CMS overlays → admin iframe parent */
+interface CmsRegionMessage {
+  type: 'cms:edit';
+  regionId: string;
+  data: Record<string, unknown>;
+  isCollection?: boolean;
+}
+
+const PAGES = [
+  { label: 'Home ( / )',        path: '/' },
+  { label: 'Blessed Hour',     path: '/blessed-hour' },
+  { label: 'Helping Those in Need', path: '/helping-those-in-need' },
+  { label: 'Join Us for Salah', path: '/join-us-for-salah' },
+  { label: 'Community',        path: '/community' },
+  { label: 'About',            path: '/about' },
+  { label: 'Education',        path: '/education' },
+  { label: 'Imams',            path: '/imams' },
+  { label: 'FAQ',              path: '/faq' },
+  { label: 'Community Aid',    path: '/community-aid' },
+  { label: 'Donate',           path: '/donate' },
+];
+
+const READING_PAGES = [
+  { id: 'blessed-hour', path: '/blessed-hour', title: 'The Blessed Hour of the Night' },
+  { id: 'helping-those-in-need', path: '/helping-those-in-need', title: 'Helping Those in Need' },
+  { id: 'join-us-for-salah', path: '/join-us-for-salah', title: 'Join Us for Salah' },
+];
+
+export default function VisualPreviewClient() {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [activePage, setActivePage] = useState('/');
+  const [iframeKey, setIframeKey] = useState(0); // bump to reload iframe
+  const [loading, setLoading] = useState(true);
+  const [activeRegion, setActiveRegion] = useState<string | null>(null);
+  const [regionData, setRegionData] = useState<Record<string, unknown> | null>(null);
+  const [previewMode, setPreviewMode] = useState(true); // true = preview with overlays, false = form-list
+
+  /* ── Handle messages from iframe ── */
+  const router = useRouter();
+  useEffect(() => {
+    const COLLECTION_ROUTES: Record<string, string> = {
+      'announcement:*': '/admin/announcements',
+      'stat:*':         '/admin/stats',
+      'imam:*':         '/admin/imams',
+      'program:*':      '/admin/programs',
+      'faq:*':          '/admin/faq',
+    };
+    function onMessage(evt: MessageEvent) {
+      if (evt.origin !== window.location.origin) return;
+      const msg = evt.data as CmsRegionMessage;
+      if (msg?.type !== 'cms:edit') return;
+
+      if (msg.regionId.startsWith('reading-page:')) return;
+      if (msg.regionId === 'announcement:*' || msg.regionId === 'home:updates') {
+        setActiveRegion('home:updates');
+        setRegionData(msg.data ?? {});
+        return;
+      }
+      if (msg.regionId === 'stat:*' || msg.regionId === 'home:stats') {
+        setActiveRegion('home:stats');
+        setRegionData(msg.data ?? {});
+        return;
+      }
+      if (msg.isCollection && COLLECTION_ROUTES[msg.regionId]) {
+        router.push(COLLECTION_ROUTES[msg.regionId]);
+        return;
+      }
+      setActiveRegion(msg.regionId);
+      setRegionData(msg.data ?? {});
+    }
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [router]);
+
+  /* ── Reload iframe after save ── */
+  const handleSaved = useCallback(() => {
+    setIframeKey(k => k + 1);
+  }, []);
+
+  /* ── Build iframe src with preview flag ── */
+  const iframeSrc = `${activePage}${activePage.includes('?') ? '&' : '?'}cms_preview=1`;
+
+  function handlePageChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    setActivePage(e.target.value);
+    setLoading(true);
+    setIframeKey(k => k + 1);
+  }
+
+  function reload() {
+    setLoading(true);
+    setIframeKey(k => k + 1);
+  }
+
+  function openPage(path: string) {
+    setActiveRegion(null);
+    setPreviewMode(true);
+    setActivePage(path);
+    setLoading(true);
+    setIframeKey(k => k + 1);
+  }
+
+  return (
+    <div className="visual-editor-shell">
+      {/* ── Top toolbar ── */}
+      <div className="visual-editor-toolbar">
+        <div className="visual-editor-toolbar-left">
+          <i className="fas fa-eye" style={{ color: '#6a8fff' }} />
+          <span className="visual-editor-label">Visual Editor</span>
+          <span className="visual-editor-sep" />
+
+          {/* Page selector */}
+          <div className="visual-editor-page-select-wrap">
+            <i className="fas fa-file-lines" />
+            <select
+              className="visual-editor-page-select"
+              value={activePage}
+              onChange={handlePageChange}
+            >
+              {PAGES.map(p => (
+                <option key={p.path} value={p.path}>{p.label}</option>
+              ))}
+            </select>
+            <i className="fas fa-chevron-down" style={{ fontSize: '0.7rem', pointerEvents: 'none' }} />
+          </div>
+        </div>
+
+        <div className="visual-editor-toolbar-right">
+          <div className="visual-editor-mode-toggle">
+            <button
+              type="button"
+              className={`mode-toggle-btn${previewMode ? ' active' : ''}`}
+              onClick={() => setPreviewMode(true)}
+            >
+              <i className="fas fa-eye" /> Preview
+            </button>
+            <button
+              type="button"
+              className={`mode-toggle-btn${!previewMode ? ' active' : ''}`}
+              onClick={() => setPreviewMode(false)}
+            >
+              <i className="fas fa-list" /> List
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className="admin-btn admin-btn-ghost visual-editor-reload"
+            onClick={reload}
+            title="Reload preview"
+          >
+            <i className="fas fa-rotate-right" />
+          </button>
+
+          <a
+            href={activePage}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="admin-btn admin-btn-ghost"
+            title="Open in new tab"
+          >
+            <i className="fas fa-arrow-up-right-from-square" />
+          </a>
+        </div>
+      </div>
+
+      {/* ── Main area ── */}
+      {previewMode ? (
+        <div className="visual-editor-preview-area">
+          {/* Device frame */}
+          <div className="visual-editor-frame-wrap">
+            {loading && (
+              <div className="visual-editor-loading">
+                <i className="fas fa-spinner fa-spin" />
+                <span>Loading preview…</span>
+              </div>
+            )}
+            <iframe
+              key={iframeKey}
+              ref={iframeRef}
+              src={iframeSrc}
+              className="visual-editor-iframe"
+              title="Site preview"
+              onLoad={() => setLoading(false)}
+              sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
+            />
+          </div>
+
+          {/* Instructions banner if no region selected */}
+          {!activeRegion && (
+            <div className="visual-editor-hint-bar">
+              <i className="fas fa-arrow-pointer" />
+              Click <strong>Edit</strong> on any outlined region. The drawer includes its text, images, and add or remove controls.
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="visual-editor-list-mode">
+          <p className="admin-page-subtitle" style={{ marginBottom: '1.5rem' }}>
+            Click any region below to edit its content. Switch to <strong>Preview</strong> mode to click directly on the live page.
+          </p>
+          <RegionList
+            activePage={activePage}
+            onSelect={(id, data) => { setActiveRegion(id); setRegionData(data); }}
+          />
+        </div>
+      )}
+
+      {/* ── Slide-in drawer ── */}
+      <EditDrawer
+        regionId={activeRegion}
+        initialData={regionData}
+        onClose={() => setActiveRegion(null)}
+        onSaved={handleSaved}
+        onOpenPage={openPage}
+      />
+    </div>
+  );
+}
+
+/* ── List mode region picker ── */
+function RegionList({
+  activePage,
+  onSelect,
+}: {
+  activePage: string;
+  onSelect: (id: string, data: Record<string, unknown>) => void;
+}) {
+  const homeGroup = {
+    label: 'Homepage',
+    items: [
+      { id: 'home:header', icon: 'fas fa-window-maximize', title: 'Header', data: {} },
+      { id: 'home:hero', icon: 'fas fa-image', title: 'Hero — text, image, and nav theme', data: {} },
+      { id: 'home:hero-announcement', icon: 'fas fa-bullhorn', title: 'Hero announcement — attach or create', data: {} },
+      { id: 'home:quote', icon: 'fas fa-quote-left', title: 'Quote', data: {} },
+      { id: 'home:stats', icon: 'fas fa-chart-bar', title: 'Stats — add, edit, remove', data: {} },
+      { id: 'home:madrasah', icon: 'fas fa-graduation-cap', title: 'Madrasah — text and photo', data: {} },
+      { id: 'home:story', icon: 'fas fa-book-open', title: 'Our Story — text and photos', data: {} },
+      { id: 'home:updates', icon: 'fas fa-book-open', title: 'Readings — section title', data: {} },
+      { id: 'reading:blessed-hour', icon: 'fas fa-moon', title: 'Blessed Hour — homepage card', data: {} },
+      { id: 'reading:helping-those-in-need', icon: 'fas fa-hand-holding-heart', title: 'Helping Those in Need — homepage card', data: {} },
+      { id: 'reading:join-us-for-salah', icon: 'fas fa-mosque', title: 'Join Us for Salah — homepage card', data: {} },
+      { id: 'home:connect', icon: 'fas fa-phone', title: 'Connect With Us', data: {} },
+      { id: 'home:newsletter', icon: 'fas fa-envelope', title: 'Newsletter', data: {} },
+      { id: 'home:footer', icon: 'fas fa-copyright', title: 'Footer', data: {} },
+    ],
+  };
+
+  const otherGroups: Array<{ label: string; items: Array<{ id: string; icon: string; title: string; data: Record<string, unknown> }> }> = [
+    {
+      label: 'Site Settings & Hero',
+      items: [
+        { id: 'hero', icon: 'fas fa-image', title: 'Hero Title & Subtitle', data: {} },
+        { id: 'settings:phone', icon: 'fas fa-phone', title: 'Phone Number', data: {} },
+        { id: 'settings:address', icon: 'fas fa-location-dot', title: 'Street Address', data: {} },
+        { id: 'settings:donation', icon: 'fas fa-hand-holding-dollar', title: 'Donation URL', data: {} },
+      ],
+    },
+    {
+      label: 'Site Images',
+      items: [
+        { id: 'image:heroImageUrl',            icon: 'fas fa-photo-film', title: 'Hero Background',          data: {} },
+        { id: 'image:educationImageUrl',       icon: 'fas fa-photo-film', title: 'Madrasah Section Photo',   data: {} },
+        { id: 'image:plansImageUrl',           icon: 'fas fa-photo-film', title: 'Story Photo (Desktop)',    data: {} },
+        { id: 'image:sideImageUrl',            icon: 'fas fa-photo-film', title: 'Campus / Side View',       data: {} },
+        { id: 'image:insideImageUrl',          icon: 'fas fa-photo-film', title: 'Community Aid Hero',       data: {} },
+        { id: 'image:outsideCleaningImageUrl', icon: 'fas fa-photo-film', title: 'Community Aid Photo',      data: {} },
+        { id: 'image:class2ImageUrl',          icon: 'fas fa-photo-film', title: 'Education Hero Photo',     data: {} },
+        { id: 'image:class1ImageUrl',          icon: 'fas fa-photo-film', title: 'Education Schedule Photo', data: {} },
+        { id: 'image:appScreenshotImageUrl',   icon: 'fas fa-photo-film', title: 'App Mockup',               data: {} },
+      ],
+    },
+  ];
+  const readingPage = READING_PAGES.find(page => page.path === activePage);
+  const communityGroup = {
+    label: 'Community page',
+    items: [
+      { id: 'community:nav', icon: 'fas fa-bars', title: 'Navigation', data: {} },
+      { id: 'community:announcements', icon: 'fas fa-bullhorn', title: 'Announcements heading', data: {} },
+      { id: 'community:gallery', icon: 'fas fa-images', title: 'Gallery heading and Instagram link', data: {} },
+      { id: 'community:connect', icon: 'fas fa-share-nodes', title: 'Stay connected', data: {} },
+      { id: 'community:footer', icon: 'fas fa-copyright', title: 'Footer', data: {} },
+    ],
+  };
+  const groups = activePage === '/'
+    ? [homeGroup]
+    : activePage === '/community'
+      ? [communityGroup]
+      : readingPage
+        ? []
+        : otherGroups;
+
+  return (
+    <div className="region-list">
+      {groups.map(g => (
+        <div key={g.label} className="region-list-group">
+          <div className="region-list-group-label">{g.label}</div>
+          {g.items.map(item => (
+            <button
+              key={item.id}
+              type="button"
+              className="region-list-item"
+              onClick={() => onSelect(item.id, item.data)}
+            >
+              <i className={item.icon} />
+              <span>{item.title}</span>
+              <i className="fas fa-pen-to-square region-list-edit-icon" />
+            </button>
+          ))}
+        </div>
+      ))}
+      <p className="admin-hint" style={{ marginTop: '1rem' }}>
+        {readingPage
+          ? 'Switch to Preview and use Edit page on the article. That popup sets the photo, and the page colors follow the photo.'
+          : activePage === '/community'
+            ? 'Announcement cards are managed on the Announcements page. Gallery photos stay in place for Instagram.'
+            : 'Homepage sections open in the drawer, including photos and add or remove for stats and announcements.'}
+      </p>
+    </div>
+  );
+}

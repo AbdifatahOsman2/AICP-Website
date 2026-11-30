@@ -3,8 +3,22 @@
 import React, { useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { staggerContainer, fadeUp } from './animations';
+import { FALLBACK_HOME, FALLBACK_SITE_SETTINGS, HomeContent, formatPhone, safeHref } from '../../lib/cmsTypes';
+import { cmsRegionAttrs } from './cmsRegionAttrs';
 
-export function ConnectSection() {
+export function ConnectSection({
+  phoneNumber = FALLBACK_SITE_SETTINGS.phoneNumber,
+  address = FALLBACK_SITE_SETTINGS.address,
+  home = FALLBACK_HOME,
+  cmsPreview = false,
+}: {
+  phoneNumber?: string;
+  address?: string;
+  home?: HomeContent;
+  cmsPreview?: boolean;
+}) {
+  const { tel, display } = formatPhone(phoneNumber);
+  const mapsUrl = safeHref(home.connectMapsUrl, FALLBACK_HOME.connectMapsUrl);
   const ref = React.useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
 
@@ -43,7 +57,7 @@ export function ConnectSection() {
     } catch (err: any) {
       console.error('Contact form submission error:', err);
       setSubmitError(
-        err.message || 'There was an issue sending your message. Please try again or call (602) 574-8750.'
+        err.message || `There was an issue sending your message. Please try again or call ${display}.`
       );
     } finally {
       setIsSubmitting(false);
@@ -51,7 +65,28 @@ export function ConnectSection() {
   };
 
   return (
-    <section className="section-gallery" id="contact" ref={ref}>
+    <section
+      className="section-gallery"
+      id="contact"
+      ref={ref}
+      {...cmsRegionAttrs(cmsPreview, 'home:connect', 'Connect With Us', {
+        phoneNumber,
+        address,
+        home: {
+          connectTitle: home.connectTitle,
+          connectSubtitle: home.connectSubtitle,
+          connectCallTitle: home.connectCallTitle,
+          connectCallBody: home.connectCallBody,
+          connectVisitTitle: home.connectVisitTitle,
+          connectVisitBody: home.connectVisitBody,
+          connectVisitButton: home.connectVisitButton,
+          connectMapsUrl: home.connectMapsUrl,
+          connectFormTitle: home.connectFormTitle,
+          connectFormBody: home.connectFormBody,
+          connectSubmitLabel: home.connectSubmitLabel,
+        },
+      })}
+    >
       <div className="container">
         <motion.div
           className="section-header centered"
@@ -60,8 +95,8 @@ export function ConnectSection() {
           variants={staggerContainer}
         >
           <motion.div className="section-header-text" variants={fadeUp}>
-            <h3 className="section-title">Connect With Us</h3>
-            <p className="section-subtitle">We can be of service to you or answer any questions you may have.</p>
+            <h3 className="section-title">{home.connectTitle}</h3>
+            <p className="section-subtitle">{home.connectSubtitle}</p>
           </motion.div>
         </motion.div>
 
@@ -88,18 +123,18 @@ export function ConnectSection() {
             >
               <i className="fas fa-phone-alt"></i>
             </motion.div>
-            <h4 className="connect-title">Call Us</h4>
+            <h4 className="connect-title">{home.connectCallTitle}</h4>
             <p className="connect-description">
-              Please stop by or call us. We're here to help with any questions.
+              {home.connectCallBody}
             </p>
             <motion.a
-              href="tel:+16025748750"
+              href={`tel:${tel}`}
               className="btn btn-primary"
               whileHover={{ scale: 1.03, y: -2 }}
               whileTap={{ scale: 0.98 }}
               transition={{ duration: 0.3 }}
             >
-              (602) 574-8750
+              {display}
               <i className="fas fa-arrow-right"></i>
             </motion.a>
           </motion.div>
@@ -121,12 +156,12 @@ export function ConnectSection() {
             >
               <i className="fas fa-map-marker-alt"></i>
             </motion.div>
-            <h4 className="connect-title">Visit Us</h4>
+            <h4 className="connect-title">{home.connectVisitTitle}</h4>
             <p className="connect-description">
-              2916 E McDowell Rd unit 15, Phoenix, AZ 85008
+              {home.connectVisitBody}
             </p>
             <motion.a
-              href="https://maps.google.com/?q=2916+E+McDowell+Rd+unit+15+Phoenix+AZ+85008"
+              href={mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-primary"
@@ -134,7 +169,7 @@ export function ConnectSection() {
               whileTap={{ scale: 0.98 }}
               transition={{ duration: 0.3 }}
             >
-              Get Directions
+              {home.connectVisitButton}
               <i className="fas fa-arrow-right"></i>
             </motion.a>
           </motion.div>
@@ -155,10 +190,10 @@ export function ConnectSection() {
         >
           <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
             <h4 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--primary)', margin: '0 0 0.5rem 0' }}>
-              Send Us a Message
+              {home.connectFormTitle}
             </h4>
             <p style={{ color: 'rgba(26,26,26,0.6)', fontSize: '0.95rem', margin: 0 }}>
-              Have an inquiry or need assistance? Fill out the form below and we'll reply directly to your email.
+              {home.connectFormBody}
             </p>
           </div>
 
@@ -323,7 +358,7 @@ export function ConnectSection() {
                   ) : (
                     <>
                       <i className="fas fa-paper-plane" />
-                      Send Message
+                      {home.connectSubmitLabel}
                     </>
                   )}
                 </button>

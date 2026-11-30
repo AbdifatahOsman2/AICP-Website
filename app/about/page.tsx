@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import AboutPage from '@/page-components/AboutPage';
+import { getSiteSettings } from '@/lib/cms';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
     title: 'About Al Rahma Islamic Center',
@@ -10,6 +13,7 @@ export const metadata: Metadata = {
     alternates: { canonical: 'https://masjidal-rahma.com/about' },
 };
 
-export default function Page() {
-    return <AboutPage />;
+export default async function Page() {
+    const settings = await getSiteSettings();
+    return <AboutPage sideImageUrl={settings.sideImageUrl} />;
 }

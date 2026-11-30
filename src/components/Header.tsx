@@ -4,19 +4,27 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { DEFAULT_DONATION_URL, FALLBACK_HOME, HomeContent, safeDonationUrl } from '../../lib/cmsTypes';
+import { HEADER_NAV } from '../../lib/siteChrome';
+import { cmsRegionAttrs } from './cmsRegionAttrs';
 
 // Custom easing
 const easeOutExpo: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-const navItems = [
-  { label: 'About', href: '/about', isRoute: true },
-  { label: 'Prayer Times', href: '/prayer-times', isRoute: true },
-  { label: 'Education', href: '/education', isRoute: true },
-  { label: 'Community', href: '/community', isRoute: true },
-  { label: 'Contact', href: '/#contact', isRoute: true },
-];
-
-export function Header() {
+export function Header({
+  donationUrl = DEFAULT_DONATION_URL,
+  home = FALLBACK_HOME,
+  cmsPreview = false,
+}: {
+  donationUrl?: string;
+  home?: HomeContent;
+  cmsPreview?: boolean;
+}) {
+  const safeDonate = safeDonationUrl(donationUrl);
+  const navItems = HEADER_NAV.map((item, index) => ({
+    ...item,
+    label: home.headerNavLabels[index] || FALLBACK_HOME.headerNavLabels[index],
+  }));
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
@@ -36,7 +44,16 @@ export function Header() {
 
   return (
     <motion.header
-      className={`header ${isScrolled ? 'header-scrolled' : ''}`}
+      className={`header${isScrolled ? ' header-scrolled' : ''}${home.heroTheme === 'ramadan' || home.heroTheme === 'eid' ? ` header-theme-${home.heroTheme}` : ''}`}
+      {...cmsRegionAttrs(cmsPreview, 'home:header', 'Header', {
+        donationUrl,
+        home: {
+          logoName: home.logoName,
+          logoTagline: home.logoTagline,
+          donateLabel: home.donateLabel,
+          headerNavLabels: home.headerNavLabels,
+        },
+      }, 'below-start')}
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 1, ease: easeOutExpo, delay: 0.2 }}
@@ -47,15 +64,15 @@ export function Header() {
             <i className="fas fa-mosque"></i>
           </div>
           <div className="logo-text">
-            <span className="logo-name">Al-Rahma</span>
-            <span className="logo-tagline">Islamic Center of Phoenix</span>
+            <span className="logo-name">{home.logoName}</span>
+            <span className="logo-tagline">{home.logoTagline}</span>
           </div>
         </Link>
 
         <nav className="nav-desktop">
           {navItems.map((item) =>
             item.isRoute ? (
-              <motion.span key={item.label}>
+              <motion.span key={item.href}>
                 <Link href={item.href} className="nav-link">
                   <motion.span
                     whileHover={{ y: -2 }}
@@ -68,7 +85,7 @@ export function Header() {
               </motion.span>
             ) : (
               <motion.a
-                key={item.label}
+                key={item.href}
                 href={item.href}
                 whileHover={{ y: -2 }}
                 transition={{ duration: 0.3 }}
@@ -81,7 +98,7 @@ export function Header() {
 
         <div className="header-actions">
           <a
-            href="https://donation.masjidal.com/Al-Rahma/campaign/"
+            href={safeDonate}
             target="_blank"
             rel="noopener noreferrer"
             style={{ textDecoration: 'none' }}
@@ -93,7 +110,7 @@ export function Header() {
               transition={{ duration: 0.3 }}
             >
               <i className="fas fa-heart"></i>
-              <span>Donate</span>
+              <span>{home.donateLabel}</span>
             </motion.div>
           </a>
           <button
@@ -118,7 +135,7 @@ export function Header() {
             {navItems.map((item) =>
               item.isRoute ? (
                 <Link
-                  key={item.label}
+                  key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
                 >
@@ -126,7 +143,7 @@ export function Header() {
                 </Link>
               ) : (
                 <a
-                  key={item.label}
+                  key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
                 >
@@ -134,22 +151,6 @@ export function Header() {
                 </a>
               )
             )}
-            <a
-              href="https://donation.masjidal.com/Al-Rahma/campaign/"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMobileMenuOpen(false)}
-              style={{ textDecoration: 'none' }}
-            >
-              <motion.div
-                className="btn btn-primary"
-                style={{ marginTop: '16px', width: '100%' }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <i className="fas fa-heart"></i>
-                Donate
-              </motion.div>
-            </a>
           </nav>
         </motion.div>
       )}

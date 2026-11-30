@@ -10,6 +10,7 @@ export { NewsletterSection } from './NewsletterSection';
 export { Footer } from './Footer';
 export { PrayerTimesBar } from './PrayerTimesBar';
 export { StructuredData } from './StructuredData';
+export { CmsPreviewOverlay } from './CmsPreviewOverlay';
 export {
   FadeUp,
   fadeUp,

@@ -4,165 +4,95 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { motion, Variants, useInView, AnimatePresence } from 'framer-motion';
 import { StructuredData } from '../components/StructuredData';
+import { AnnouncementDialog } from '../components/AnnouncementDialog';
+import { CmsPreviewOverlay } from '../components/CmsPreviewOverlay';
+import { cmsRegionAttrs } from '../components/cmsRegionAttrs';
+import {
+  Announcement,
+  CommunityPageContent,
+  FALLBACK_ANNOUNCEMENTS,
+  FALLBACK_COMMUNITY_PAGE,
+  safeHref,
+} from '../../lib/cmsTypes';
 import '../Community.css';
 
-// Gallery images - 18 distinct photos from the community and images folder
+// Halved gallery selection (9 representative photos) — future Instagram feed will replace this
 const galleryImages = [
   {
     id: 1,
     image: '/gallery/madrasah-graduation.jpg',
     title: 'Madrasah Students Celebration',
-    category: 'education',
-    categoryLabel: 'Education',
     description: 'Islamic school students proudly celebrating their milestones and achievement certificates.',
   },
   {
     id: 2,
     image: '/gallery/BBQ1.webp',
     title: 'Annual Community BBQ',
-    category: 'community',
-    categoryLabel: 'Community',
     description: 'Masjid volunteers and community members firing up the grill for the annual summer picnic.',
   },
   {
     id: 3,
     image: '/gallery/youth-brothers.jpg',
     title: 'Youth Brotherhood Gathering',
-    category: 'youth',
-    categoryLabel: 'Youth',
     description: 'Young men of our community united in brotherhood and faith at the masjid mihrab.',
   },
   {
     id: 4,
     image: '/gallery/community-gathering.jpg',
     title: 'Community Halaqah',
-    category: 'gatherings',
-    categoryLabel: 'Halaqah',
     description: 'Brothers and youth gathered in the prayer hall for evening remembrance, learning, and reflection.',
   },
   {
     id: 5,
     image: '/gallery/quranGrad.webp',
     title: 'Quran Memorization Graduation',
-    category: 'education',
-    categoryLabel: 'Education',
     description: 'Celebrating our dedicated youth upon completing blessed Quranic memorization milestones.',
   },
   {
     id: 6,
-    image: '/gallery/BBQ2.webp',
-    title: 'Community Picnic Gathering',
-    category: 'community',
-    categoryLabel: 'Community',
-    description: 'Families and neighbors sharing meals, laughter, and brotherhood under the Arizona sunshine.',
-  },
-  {
-    id: 7,
     image: '/gallery/sisters-awards.jpg',
     title: 'Sisters Program Recognition',
-    category: 'education',
-    categoryLabel: 'Education',
     description: 'Honoring our dedicated sisters and educators for their outstanding commitment to Islamic learning.',
   },
   {
-    id: 8,
+    id: 7,
     image: '/gallery/volunteer-award.jpg',
     title: 'Volunteer Appreciation Ceremony',
-    category: 'community',
-    categoryLabel: 'Community',
     description: 'Recognizing selfless community volunteers whose hard work sustains our masjid operations.',
   },
   {
-    id: 9,
-    image: '/gallery/halaqah-session.jpg',
-    title: 'Islamic Knowledge Circle',
-    category: 'gatherings',
-    categoryLabel: 'Halaqah',
-    description: 'Brothers engaged in interactive Islamic lectures and Q&A sessions in the main prayer hall.',
-  },
-  {
-    id: 10,
-    image: '/gallery/BBQ3.webp',
-    title: 'Community Fellowship Meal',
-    category: 'community',
-    categoryLabel: 'Community',
-    description: 'Sharing hot meals and strengthening communal bonds across generations as one united family.',
-  },
-  {
-    id: 11,
+    id: 8,
     image: '/gallery/prayer-hall-lecture.jpg',
     title: 'Evening Community Lecture',
-    category: 'gatherings',
-    categoryLabel: 'Halaqah',
     description: 'A full prayer hall listening attentively to an inspirational spiritual reminder.',
   },
   {
-    id: 12,
+    id: 9,
     image: '/gallery/youth-outdoors.jpg',
     title: 'Youth Sports & Outdoor Activities',
-    category: 'youth',
-    categoryLabel: 'Youth',
     description: 'Youth staying active, building camaraderie, and having fun together after prayers.',
-  },
-  {
-    id: 13,
-    image: '/gallery/BBQ4.webp',
-    title: 'Family Gathering & Hospitality',
-    category: 'community',
-    categoryLabel: 'Community',
-    description: 'Warm conversations, elders sharing wisdom, and welcoming atmosphere for all guests.',
-  },
-  {
-    id: 14,
-    image: '/gallery/BBQ5.webp',
-    title: 'Community Refreshments & Dining',
-    category: 'community',
-    categoryLabel: 'Community',
-    description: 'Delicious food and generous refreshments prepared with care by our community organizers.',
-  },
-  {
-    id: 15,
-    image: '/gallery/604913093_18212017039315123_3491130923211631296_n.webp',
-    title: 'Youth Town Hall Meeting',
-    category: 'youth',
-    categoryLabel: 'Youth',
-    description: 'Open discussion empowering young voices to help lead and shape the future of our masjid.',
-  },
-  {
-    id: 16,
-    image: '/gallery/BBQ6.webp',
-    title: 'Masjid Grounds Celebration',
-    category: 'community',
-    categoryLabel: 'Community',
-    description: 'Community members enjoying vibrant fellowship on the spacious outdoor masjid grounds.',
-  },
-  {
-    id: 17,
-    image: '/Outside cleaning.webp',
-    title: 'Masjid Beautification Day',
-    category: 'community',
-    categoryLabel: 'Community',
-    description: 'Volunteers and youth working together to keep the House of Allah clean, welcoming, and pristine.',
-  },
-  {
-    id: 18,
-    image: '/class1.webp',
-    title: 'Youth Quran & Arabic Classrooms',
-    category: 'education',
-    categoryLabel: 'Education',
-    description: 'Students engaged in structured daily Quranic recitation and Arabic language learning.',
   },
 ];
 
-const CommunityPage: React.FC = () => {
-  const [activeLightboxIndex, setActiveLightboxIndex] = useState<number | null>(null);
+interface CommunityPageProps {
+  announcements?: Announcement[];
+  community?: CommunityPageContent;
+  cmsPreview?: boolean;
+}
 
-  const heroRef = React.useRef(null);
+const CommunityPage: React.FC<CommunityPageProps> = ({
+  announcements = FALLBACK_ANNOUNCEMENTS,
+  community = FALLBACK_COMMUNITY_PAGE,
+  cmsPreview = false,
+}) => {
+  const [activeLightboxIndex, setActiveLightboxIndex] = useState<number | null>(null);
+  const [openAnnouncement, setOpenAnnouncement] = useState<Announcement | null>(null);
+
+  const announcementsRef = React.useRef(null);
   const galleryRef = React.useRef(null);
-  const heroInView = useInView(heroRef, { once: true, margin: '-50px' });
+  const announcementsInView = useInView(announcementsRef, { once: true, margin: '-60px' });
   const galleryInView = useInView(galleryRef, { once: true, margin: '-100px' });
 
-  // Lightbox navigation
   const openLightbox = (index: number) => {
     setActiveLightboxIndex(index);
   };
@@ -173,17 +103,16 @@ const CommunityPage: React.FC = () => {
 
   const nextImage = useCallback(() => {
     if (activeLightboxIndex !== null) {
-      setActiveLightboxIndex((prev) => ((prev! + 1) % galleryImages.length));
+      setActiveLightboxIndex(prev => (prev! + 1) % galleryImages.length);
     }
   }, [activeLightboxIndex]);
 
   const prevImage = useCallback(() => {
     if (activeLightboxIndex !== null) {
-      setActiveLightboxIndex((prev) => (prev! - 1 + galleryImages.length) % galleryImages.length);
+      setActiveLightboxIndex(prev => (prev! - 1 + galleryImages.length) % galleryImages.length);
     }
   }, [activeLightboxIndex]);
 
-  // Handle keyboard navigation for lightbox
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (activeLightboxIndex === null) return;
@@ -201,16 +130,16 @@ const CommunityPage: React.FC = () => {
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }
-    }
+      transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] },
+    },
   };
 
   const staggerContainer: Variants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      transition: { staggerChildren: 0.05, delayChildren: 0.1 }
-    }
+      transition: { staggerChildren: 0.06, delayChildren: 0.1 },
+    },
   };
 
   const cardVariants: Variants = {
@@ -219,8 +148,8 @@ const CommunityPage: React.FC = () => {
       opacity: 1,
       y: 0,
       scale: 1,
-      transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }
-    }
+      transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] },
+    },
   };
 
   return (
@@ -238,103 +167,165 @@ const CommunityPage: React.FC = () => {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, delay: 0.2 }}
+        {...cmsRegionAttrs(cmsPreview, 'community:nav', 'Navigation', { community }, 'below-start')}
       >
         <div className="about-nav-container">
           <Link href="/" className="about-back-link">
             <i className="fas fa-arrow-left"></i>
-            <span>Back to Home</span>
+            <span>{community.backLabel}</span>
           </Link>
           <nav className="about-nav-links">
-            <Link href="/about" className="about-nav-link">About</Link>
-            <Link href="/education" className="about-nav-link">Education</Link>
-            <Link href="/community" className="about-nav-link active">Community</Link>
-            <Link href="/prayer-times" className="about-nav-link">Prayer Times</Link>
+            <Link href="/about" className="about-nav-link">{community.navAbout}</Link>
+            <Link href="/education" className="about-nav-link">{community.navEducation}</Link>
+            <Link href="/community" className="about-nav-link active">{community.navCommunity}</Link>
+            <Link href="/prayer-times" className="about-nav-link">{community.navPrayer}</Link>
           </nav>
         </div>
       </motion.header>
 
-      {/* Hero Section */}
-      <section className="community-hero" ref={heroRef}>
-        <motion.div
-          className="community-hero-content"
-          initial="hidden"
-          animate={heroInView ? 'visible' : 'hidden'}
-          variants={staggerContainer}
-        >
-          <motion.span className="community-label" variants={fadeUp}>
-            COMMUNITY GALLERY
-          </motion.span>
-          <motion.h1 className="community-title" variants={fadeUp}>
-            Moments from our Community
-          </motion.h1>
-          <motion.p className="community-subtitle" variants={fadeUp}>
-            Explore the vibrant daily life, celebrations, educational programs, and gatherings at
-            Al Rahma Islamic Center of Phoenix.
-          </motion.p>
-        </motion.div>
-      </section>
-
-      {/* Gallery Section */}
-      <section className="gallery-section" ref={galleryRef}>
-        <div className="container">
-          {/* Unstacked Responsive Gallery Grid */}
+      <section className="community-announcements" id="announcements" ref={announcementsRef}>
+        <div className="announcements-container">
           <motion.div
-            className="gallery-grid"
+            className="announcements-header"
             initial="hidden"
-            animate={galleryInView ? 'visible' : 'hidden'}
+            animate={announcementsInView ? 'visible' : 'hidden'}
             variants={staggerContainer}
           >
-            {galleryImages.map((image, index) => (
-              <motion.div
-                key={image.id}
-                className="gallery-item"
-                variants={cardVariants}
-                whileHover={{ y: -6 }}
-                transition={{ duration: 0.3 }}
-                onClick={() => openLightbox(index)}
-              >
-                <div className="gallery-image-wrapper">
-                  <img
-                    src={image.image}
-                    alt={image.title}
-                    className="gallery-image"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-
-                <div className="gallery-zoom-icon">
-                  <i className="fas fa-expand"></i>
-                </div>
-
-                <div className="gallery-overlay">
-                  <div className="gallery-caption">
-                    <h4>{image.title}</h4>
-                    <p>{image.description}</p>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-
-          <motion.div
-            className="gallery-cta"
-            initial={{ opacity: 0, y: 20 }}
-            animate={galleryInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.3 }}
-          >
-            <a
-              href="https://www.instagram.com/masjidalrahma/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="gallery-btn"
+            <motion.div
+              className="announcements-heading-group"
+              variants={fadeUp}
+              {...cmsRegionAttrs(cmsPreview, 'community:announcements', 'Announcements', { community })}
             >
-              <i className="fab fa-instagram"></i>
-              <span>Follow @masjidalrahma on Instagram</span>
-              <i className="fas fa-arrow-right"></i>
-            </a>
+              <span className="community-label" style={{ marginBottom: '8px' }}>
+                {community.updatesLabel}
+              </span>
+              <h2 className="announcements-section-title">
+                {community.updatesTitle}
+              </h2>
+              <p className="announcements-section-subtitle">
+                {community.updatesSubtitle}
+              </p>
+            </motion.div>
           </motion.div>
+
+          {announcements.length === 0 ? (
+            <div className="announcements-empty">
+              No active announcements right now. Check back soon.
+            </div>
+          ) : (
+            <motion.div
+              className="announcements-grid"
+              initial="hidden"
+              animate={announcementsInView ? 'visible' : 'hidden'}
+              variants={staggerContainer}
+            >
+              {announcements.map(item => {
+                const iconClass = item.icon || 'fas fa-bullhorn';
+                const image = safeHref(item.imageUrl, '');
+
+                return (
+                  <motion.button
+                    key={item.id}
+                    type="button"
+                    className="announcement-box"
+                    variants={cardVariants}
+                    onClick={() => setOpenAnnouncement(item)}
+                  >
+                    {image ? <img className="announcement-box-image" src={image} alt="" /> : null}
+                    <div className="announcement-box-top">
+                      <div className="announcement-icon-badge" aria-hidden="true">
+                        <i className={iconClass}></i>
+                      </div>
+
+                      {item.date && (
+                        <span className="announcement-date-pill">
+                          <i className="far fa-clock" aria-hidden="true"></i>
+                          {item.date}
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="announcement-box-title">{item.title}</h3>
+                    <p className="announcement-box-description">{item.description}</p>
+                  </motion.button>
+                );
+              })}
+            </motion.div>
+          )}
         </div>
+      </section>
+
+      {/* Gallery Section (Full-width responsive grid of 9 featured photos) */}
+      <section className="gallery-section" ref={galleryRef}>
+        <div
+          className="gallery-section-header"
+          {...cmsRegionAttrs(cmsPreview, 'community:gallery', 'Gallery', { community })}
+        >
+          <span className="community-label" style={{ marginBottom: '8px' }}>
+            {community.galleryLabel}
+          </span>
+          <h2 className="gallery-section-title">{community.galleryTitle}</h2>
+          <p className="gallery-section-subtitle">
+            {community.gallerySubtitle}
+          </p>
+        </div>
+
+        <motion.div
+          className="gallery-grid"
+          initial="hidden"
+          animate={galleryInView ? 'visible' : 'hidden'}
+          variants={staggerContainer}
+        >
+          {galleryImages.map((image, index) => (
+            <motion.div
+              key={image.id}
+              className="gallery-item"
+              variants={cardVariants}
+              whileHover={{ y: -6 }}
+              transition={{ duration: 0.3 }}
+              onClick={() => openLightbox(index)}
+            >
+              <div className="gallery-image-wrapper">
+                <img
+                  src={image.image}
+                  alt={image.title}
+                  className="gallery-image"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+
+              <div className="gallery-zoom-icon">
+                <i className="fas fa-expand"></i>
+              </div>
+
+              <div className="gallery-overlay">
+                <div className="gallery-caption">
+                  <h4>{image.title}</h4>
+                  <p>{image.description}</p>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </motion.div>
+
+        <motion.div
+          className="gallery-cta"
+          initial={{ opacity: 0, y: 20 }}
+          animate={galleryInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6, delay: 0.3 }}
+        >
+          <a
+            href={safeHref(community.instagramUrl, FALLBACK_COMMUNITY_PAGE.instagramUrl)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="gallery-btn"
+          >
+            <i className="fab fa-instagram"></i>
+            <span>{community.galleryButton}</span>
+            <i className="fas fa-arrow-right"></i>
+          </a>
+        </motion.div>
       </section>
 
       {/* Interactive Lightbox Modal */}
@@ -357,7 +348,7 @@ const CommunityPage: React.FC = () => {
 
             <button
               className="lightbox-nav-btn prev"
-              onClick={(e) => {
+              onClick={e => {
                 e.stopPropagation();
                 prevImage();
               }}
@@ -368,7 +359,7 @@ const CommunityPage: React.FC = () => {
 
             <button
               className="lightbox-nav-btn next"
-              onClick={(e) => {
+              onClick={e => {
                 e.stopPropagation();
                 nextImage();
               }}
@@ -383,7 +374,7 @@ const CommunityPage: React.FC = () => {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.92, opacity: 0 }}
               transition={{ duration: 0.3 }}
-              onClick={(e) => e.stopPropagation()}
+              onClick={e => e.stopPropagation()}
             >
               <div className="lightbox-image-wrapper">
                 <img
@@ -412,7 +403,10 @@ const CommunityPage: React.FC = () => {
       </AnimatePresence>
 
       {/* Upcoming Events & Social Connections Section */}
-      <section className="community-events">
+      <section
+        className="community-events"
+        {...cmsRegionAttrs(cmsPreview, 'community:connect', 'Stay connected', { community })}
+      >
         <div className="container">
           <motion.div
             className="events-header"
@@ -422,13 +416,13 @@ const CommunityPage: React.FC = () => {
             variants={staggerContainer}
           >
             <motion.span className="community-label" variants={fadeUp}>
-              STAY CONNECTED
+              {community.connectLabel}
             </motion.span>
             <motion.h2 className="events-title" variants={fadeUp}>
-              Join Our Community Events
+              {community.connectTitle}
             </motion.h2>
             <motion.p className="events-subtitle" variants={fadeUp}>
-              Follow us on social media for announcements on upcoming gatherings, classes, youth halaqahs, and community programs.
+              {community.connectSubtitle}
             </motion.p>
           </motion.div>
 
@@ -440,7 +434,7 @@ const CommunityPage: React.FC = () => {
             variants={staggerContainer}
           >
             <motion.a
-              href="https://www.facebook.com/AlRahmaAZ/"
+              href={safeHref(community.facebookUrl, FALLBACK_COMMUNITY_PAGE.facebookUrl)}
               target="_blank"
               rel="noopener noreferrer"
               className="social-card"
@@ -451,12 +445,12 @@ const CommunityPage: React.FC = () => {
               <div className="social-icon facebook">
                 <i className="fab fa-facebook-f"></i>
               </div>
-              <h4>Facebook</h4>
-              <p>Follow for daily updates and announcements</p>
+              <h4>{community.facebookTitle}</h4>
+              <p>{community.facebookBody}</p>
             </motion.a>
 
             <motion.a
-              href="https://www.instagram.com/masjidalrahma/"
+              href={safeHref(community.instagramUrl, FALLBACK_COMMUNITY_PAGE.instagramUrl)}
               target="_blank"
               rel="noopener noreferrer"
               className="social-card"
@@ -467,12 +461,12 @@ const CommunityPage: React.FC = () => {
               <div className="social-icon instagram">
                 <i className="fab fa-instagram"></i>
               </div>
-              <h4>Instagram</h4>
-              <p>Photos and stories from our community events</p>
+              <h4>{community.instagramTitle}</h4>
+              <p>{community.instagramBody}</p>
             </motion.a>
 
             <motion.a
-              href="https://www.youtube.com/channel/UCZhSVWVHK0vfxZOOKWA_-ZQ"
+              href={safeHref(community.youtubeUrl, FALLBACK_COMMUNITY_PAGE.youtubeUrl)}
               target="_blank"
               rel="noopener noreferrer"
               className="social-card"
@@ -483,15 +477,18 @@ const CommunityPage: React.FC = () => {
               <div className="social-icon youtube">
                 <i className="fab fa-youtube"></i>
               </div>
-              <h4>YouTube</h4>
-              <p>Watch recorded lectures, halaqahs, and programs</p>
+              <h4>{community.youtubeTitle}</h4>
+              <p>{community.youtubeBody}</p>
             </motion.a>
           </motion.div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="about-footer">
+      <footer
+        className="about-footer"
+        {...cmsRegionAttrs(cmsPreview, 'community:footer', 'Footer', { community })}
+      >
         <div className="container">
           <div className="about-footer-content">
             <div className="about-footer-brand">
@@ -499,19 +496,23 @@ const CommunityPage: React.FC = () => {
                 <i className="fas fa-mosque"></i>
               </div>
               <div className="logo-text">
-                <span className="logo-name" style={{ color: 'var(--primary)' }}>Al Rahma</span>
-                <span className="logo-tagline" style={{ color: 'rgba(26,26,26,0.5)' }}>Islamic Center of Phoenix</span>
+                <span className="logo-name" style={{ color: 'var(--primary)' }}>{community.footerName}</span>
+                <span className="logo-tagline" style={{ color: 'rgba(26,26,26,0.5)' }}>{community.footerTagline}</span>
               </div>
             </div>
-            <p className="about-footer-copyright">
-              © {new Date().getFullYear()} Al Rahma Islamic Center of Phoenix. All rights reserved.
-            </p>
+            <div className="about-footer-note">
+              <Link href="/community-aid" className="about-footer-aid">{community.footerAidLabel}</Link>
+              <p className="about-footer-copyright">
+                © {new Date().getFullYear()} {community.footerCopyright}. All rights reserved.
+              </p>
+            </div>
           </div>
         </div>
       </footer>
+      <AnnouncementDialog announcement={openAnnouncement} onClose={() => setOpenAnnouncement(null)} />
+      {cmsPreview ? <CmsPreviewOverlay /> : null}
     </div>
   );
 };
 
 export default CommunityPage;
-

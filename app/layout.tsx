@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import './globals.css';
+import '@/src/cms-preview.css';
 
 export const metadata: Metadata = {
     title: {

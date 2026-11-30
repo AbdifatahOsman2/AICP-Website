@@ -1,0 +1,471 @@
+.reading-hero {
+  position: relative;
+  height: 60vh;
+  min-height: 420px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.reading-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.reading[data-theme="green"] .reading-hero img { object-position: center top; }
+.reading-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(5, 10, 30, 0.95) 0%, rgba(5, 10, 30, 0.5) 50%, rgba(5, 10, 30, 0.15) 100%);
+}
+.reading[data-theme="green"] .reading-hero-overlay {
+  background: linear-gradient(to top, rgba(5, 20, 10, 0.95) 0%, rgba(5, 20, 10, 0.5) 50%, rgba(5, 20, 10, 0.1) 100%);
+}
+.reading[data-theme="gold"] .reading-hero-overlay {
+  background: linear-gradient(to top, rgba(15, 8, 2, 0.97) 0%, rgba(15, 8, 2, 0.55) 50%, rgba(15, 8, 2, 0.1) 100%);
+}
+.reading-hero-content {
+  position: relative;
+  z-index: 2;
+  padding: 3rem 2rem;
+  max-width: 860px;
+  margin: 0 auto;
+  width: 100%;
+}
+.reading-tag {
+  display: inline-block;
+  background: rgba(120, 160, 255, 0.18);
+  border: 1px solid rgba(120, 160, 255, 0.35);
+  color: #a0bcff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.35rem 1rem;
+  border-radius: 100px;
+  margin-bottom: 1rem;
+}
+.reading[data-theme="green"] .reading-tag {
+  background: rgba(80, 200, 130, 0.15);
+  border-color: rgba(80, 200, 130, 0.3);
+  color: #80e8a8;
+}
+.reading[data-theme="gold"] .reading-tag {
+  background: rgba(230, 160, 60, 0.15);
+  border-color: rgba(230, 160, 60, 0.3);
+  color: #f5c878;
+}
+.reading-hero-title {
+  font-family: 'Lato', sans-serif;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.15;
+  margin: 0 0 0.75rem;
+}
+.reading-hero-subtitle {
+  color: rgba(200, 215, 255, 0.85);
+  font-size: 1.05rem;
+  font-style: italic;
+}
+.reading[data-theme="green"] .reading-hero-subtitle { color: rgba(180, 240, 200, 0.85); }
+.reading[data-theme="gold"] .reading-hero-subtitle { color: rgba(245, 220, 160, 0.85); }
+.reading-body {
+  background: #080f24;
+  min-height: 100vh;
+}
+.reading[data-theme="green"] .reading-body { background: #060f0a; }
+.reading[data-theme="gold"] .reading-body { background: #0a0704; }
+.reading-container {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 4rem 2rem 6rem;
+}
+.reading-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: rgba(160, 180, 255, 0.7);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 3rem;
+}
+.reading[data-theme="green"] .reading-back { color: rgba(140, 210, 170, 0.7); }
+.reading[data-theme="gold"] .reading-back { color: rgba(210, 175, 110, 0.7); }
+.reading-text h2 {
+  font-family: 'Lato', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #e8eeff;
+  margin: 2.4rem 0 1.1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(120, 160, 255, 0.18);
+}
+.reading[data-theme="green"] .reading-text h2 {
+  color: #e0f5ea;
+  border-bottom-color: rgba(80, 200, 130, 0.18);
+}
+.reading[data-theme="gold"] .reading-text h2 {
+  color: #fdf0d5;
+  border-bottom-color: rgba(230, 160, 60, 0.18);
+}
+.reading-text p {
+  color: rgba(200, 215, 255, 0.82);
+  font-size: 1.05rem;
+  line-height: 1.85;
+  margin-bottom: 1.2rem;
+}
+.reading[data-theme="green"] .reading-text p { color: rgba(190, 235, 210, 0.82); }
+.reading[data-theme="gold"] .reading-text p { color: rgba(240, 220, 175, 0.82); }
+.reading-quran,
+.reading-hadith {
+  border-radius: 16px;
+  padding: 2rem;
+  margin: 2.5rem 0;
+}
+.reading-quran {
+  text-align: center;
+  background: linear-gradient(135deg, rgba(20, 30, 80, 0.7), rgba(10, 20, 55, 0.9));
+  border: 1px solid rgba(120, 160, 255, 0.22);
+  border-left: 4px solid #6a8fff;
+}
+.reading[data-theme="green"] .reading-quran {
+  background: linear-gradient(135deg, rgba(10, 40, 20, 0.8), rgba(5, 25, 12, 0.95));
+  border-color: rgba(80, 200, 130, 0.2);
+  border-left-color: #50c882;
+}
+.reading[data-theme="gold"] .reading-quran {
+  background: linear-gradient(135deg, rgba(40, 25, 5, 0.9), rgba(25, 12, 2, 0.98));
+  border-color: rgba(230, 160, 60, 0.2);
+  border-left-color: #e6a03c;
+}
+.reading-arabic {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  color: #c8d8ff;
+  line-height: 2;
+  direction: rtl;
+  font-family: 'Amiri', 'Traditional Arabic', serif;
+  margin-bottom: 1.2rem;
+}
+.reading[data-theme="green"] .reading-arabic { color: #b0f0cc; }
+.reading[data-theme="gold"] .reading-arabic { color: #f5d898; }
+.reading-translation {
+  color: rgba(180, 200, 255, 0.75);
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  margin-bottom: 0.5rem;
+}
+.reading-ref {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #8aabff;
+}
+.reading[data-theme="green"] .reading-ref { color: #60d890; }
+.reading[data-theme="gold"] .reading-ref { color: #e6a03c; }
+.reading-hadith {
+  background: linear-gradient(135deg, rgba(15, 35, 25, 0.8), rgba(8, 20, 15, 0.9));
+  border: 1px solid rgba(80, 200, 130, 0.2);
+  border-left: 4px solid #50c882;
+}
+.reading[data-theme="green"] .reading-hadith,
+.reading[data-theme="gold"] .reading-hadith {
+  background: linear-gradient(135deg, rgba(10, 30, 60, 0.7), rgba(5, 15, 40, 0.9));
+  border-color: rgba(120, 160, 255, 0.2);
+  border-left-color: #6a8fff;
+}
+.reading-hadith p {
+  color: rgba(180, 240, 200, 0.85);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.8;
+  margin-bottom: 0.5rem;
+}
+.reading[data-theme="green"] .reading-hadith p,
+.reading[data-theme="gold"] .reading-hadith p { color: rgba(180, 205, 255, 0.85); }
+.reading-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 2rem;
+}
+.reading-card {
+  background: rgba(15, 40, 22, 0.6);
+  border: 1px solid rgba(80, 200, 130, 0.15);
+  border-radius: 14px;
+  padding: 1.3rem 1rem;
+  text-align: center;
+}
+.reading[data-theme="gold"] .reading-card {
+  background: rgba(40, 25, 5, 0.6);
+  border-color: rgba(230, 160, 60, 0.15);
+}
+.reading-card span { font-size: 1.5rem; display: block; margin-bottom: 0.4rem; }
+.reading-card h3 { color: #80e8a8; font-size: 0.95rem; margin-bottom: 0.35rem; }
+.reading[data-theme="gold"] .reading-card h3 { color: #f5c878; }
+.reading-card p { color: rgba(160, 220, 180, 0.75); font-size: 0.85rem; line-height: 1.5; margin: 0; }
+.reading[data-theme="gold"] .reading-card p { color: rgba(240, 200, 130, 0.7); }
+.reading-list {
+  list-style: none;
+  padding: 1.5rem 1.6rem;
+  margin: 1.5rem 0 2rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(35, 20, 5, 0.7), rgba(20, 10, 2, 0.95));
+  border: 1px solid rgba(230, 160, 60, 0.2);
+}
+.reading-list li {
+  color: rgba(240, 220, 175, 0.85);
+  padding: 0.55rem 0;
+  border-bottom: 1px solid rgba(230, 160, 60, 0.08);
+}
+.reading-list li:last-child { border-bottom: none; }
+.reading-cta {
+  border-radius: 20px;
+  padding: 2.5rem;
+  text-align: center;
+  margin-top: 3rem;
+  background: linear-gradient(135deg, rgba(20, 30, 90, 0.6), rgba(10, 15, 50, 0.9));
+  border: 1px solid rgba(120, 160, 255, 0.25);
+}
+.reading[data-theme="green"] .reading-cta {
+  background: linear-gradient(135deg, rgba(10, 50, 25, 0.7), rgba(5, 25, 12, 0.95));
+  border-color: rgba(80, 200, 130, 0.25);
+}
+.reading[data-theme="gold"] .reading-cta {
+  background: linear-gradient(135deg, rgba(45, 25, 5, 0.7), rgba(25, 12, 2, 0.98));
+  border-color: rgba(230, 160, 60, 0.3);
+}
+.reading-cta h2 { color: #fff; font-size: 1.4rem; margin-bottom: 0.75rem; }
+.reading-cta p { color: rgba(220, 225, 245, 0.75); margin-bottom: 1.4rem; }
+.reading-cta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: linear-gradient(135deg, #3a5fff, #6a8fff);
+  color: #fff;
+  font-weight: 700;
+  padding: 0.85rem 1.6rem;
+  border-radius: 100px;
+  text-decoration: none;
+}
+.reading[data-theme="green"] .reading-cta a { background: linear-gradient(135deg, #1a8f45, #50c882); }
+.reading[data-theme="gold"] .reading-cta a { background: linear-gradient(135deg, #b07020, #e6a03c); color: #0a0704; }
+.reading.reading-from-image .reading-body { background: var(--r-bg); }
+.reading.reading-from-image .reading-hero-overlay {
+  background: linear-gradient(to top, var(--r-bg) 0%, color-mix(in srgb, var(--r-bg) 55%, transparent) 48%, transparent 100%);
+}
+.reading.reading-from-image .reading-tag {
+  background: var(--r-soft);
+  border-color: var(--r-accent);
+  color: var(--r-heading);
+}
+.reading.reading-from-image .reading-hero-title { color: var(--r-heading); }
+.reading.reading-from-image .reading-hero-subtitle,
+.reading.reading-from-image .reading-text p,
+.reading.reading-from-image .reading-translation,
+.reading.reading-from-image .reading-md p,
+.reading.reading-from-image .reading-md li,
+.reading.reading-from-image .reading-cta p { color: var(--r-text); }
+.reading.reading-from-image .reading-text h2,
+.reading.reading-from-image .reading-md h2,
+.reading.reading-from-image .reading-md h3,
+.reading.reading-from-image .reading-md h4,
+.reading.reading-from-image .reading-card h3,
+.reading.reading-from-image .reading-cta h2 { color: var(--r-heading); }
+.reading.reading-from-image .reading-text h2 { border-bottom-color: var(--r-soft); }
+.reading.reading-from-image .reading-back,
+.reading.reading-from-image .reading-ref,
+.reading.reading-from-image .reading-md a { color: var(--r-accent); }
+.reading.reading-from-image .reading-arabic { color: var(--r-heading); }
+.reading.reading-from-image .reading-quran,
+.reading.reading-from-image .reading-hadith,
+.reading.reading-from-image .reading-card,
+.reading.reading-from-image .reading-list,
+.reading.reading-from-image .reading-cta,
+.reading.reading-from-image .reading-md blockquote {
+  background: color-mix(in srgb, var(--r-bg) 70%, var(--r-accent));
+  border-color: var(--r-soft);
+  border-left-color: var(--r-accent);
+}
+.reading.reading-from-image .reading-hadith p,
+.reading.reading-from-image .reading-card p,
+.reading.reading-from-image .reading-list li { color: var(--r-text); }
+.reading.reading-from-image .reading-list li { border-bottom-color: var(--r-soft); }
+.reading.reading-from-image .reading-cta a {
+  background: var(--r-accent);
+  color: var(--r-bg);
+}
+.reading-edit-open {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: #6a8fff;
+  color: #fff;
+  font: 600 0.92rem/1 'Lato', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.reading-edit-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(4, 8, 18, 0.72);
+}
+.reading-edit-popup {
+  width: min(760px, 100%);
+  max-height: min(88vh, 900px);
+  overflow: auto;
+  padding: 1.4rem 1.4rem 1.2rem;
+  border-radius: 18px;
+  background: #121826;
+  color: #e8eefc;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+}
+.reading-edit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.reading-edit-head h2 {
+  margin: 0;
+  font-size: 1.45rem;
+  color: #fff;
+}
+.reading-edit-close {
+  border: 0;
+  background: transparent;
+  color: #c5d0ea;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.reading-edit-note {
+  margin: 0.7rem 0 1rem;
+  color: rgba(210, 220, 245, 0.78);
+  line-height: 1.5;
+}
+.reading-edit-photo {
+  height: 220px;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 0.8rem;
+}
+.reading-edit-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.reading-edit-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.75rem 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #c5d0ea;
+}
+.reading-edit-label input,
+.reading-edit-label textarea {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #2c3548;
+  border-radius: 10px;
+  background: #0d1320;
+  color: #f4f7ff;
+  font: 400 0.95rem/1.45 'Lato', sans-serif;
+}
+.reading-edit-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0.2rem;
+  color: #d5def3;
+}
+.reading-edit-text-btn,
+.reading-edit-cancel,
+.reading-edit-save {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.65rem 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.reading-edit-text-btn,
+.reading-edit-cancel {
+  background: #243049;
+  color: #e8eefc;
+}
+.reading-edit-save {
+  background: #6a8fff;
+  color: #fff;
+}
+.reading-edit-save:disabled,
+.reading-edit-cancel:disabled { opacity: 0.6; cursor: wait; }
+.reading-edit-swatches {
+  display: flex;
+  gap: 0.45rem;
+  margin: 0.8rem 0 0.2rem;
+}
+.reading-edit-swatches span {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.reading-edit-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+.reading-edit-error {
+  color: #ffb4b4;
+  margin: 0.4rem 0;
+}
+.reading-md h2,
+.reading-md h3,
+.reading-md h4 {
+  color: #fff;
+  margin: 1.6rem 0 0.7rem;
+}
+.reading-md p,
+.reading-md li {
+  color: rgba(220, 225, 245, 0.82);
+  line-height: 1.75;
+}
+.reading-md ul { margin: 0.5rem 0 1rem; padding-left: 1.2rem; }
+.reading-md blockquote {
+  margin: 1.4rem 0;
+  padding: 1rem 1.2rem;
+  border-left: 3px solid rgba(120, 160, 255, 0.55);
+  background: rgba(120, 160, 255, 0.08);
+}
+.reading-md a { color: #9bb4ff; }
+.reading-md-image {
+  display: block;
+  width: 100%;
+  max-height: 460px;
+  object-fit: cover;
+  border-radius: 16px;
+  margin: 1.2rem 0;
+}
+@media (max-width: 600px) {
+  .reading-container { padding: 2.5rem 1.2rem 4rem; }
+  .reading-quran, .reading-hadith { padding: 1.5rem 1.2rem; }
+}

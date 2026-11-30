@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import CommunityAid from '@/page-components/CommunityAid';
+import { getSiteSettings } from '@/lib/cms';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
     title: 'Community Aid & Volunteer Opportunities',
@@ -10,6 +13,12 @@ export const metadata: Metadata = {
     alternates: { canonical: 'https://masjidal-rahma.com/community-aid' },
 };
 
-export default function Page() {
-    return <CommunityAid />;
+export default async function Page() {
+    const settings = await getSiteSettings();
+    return (
+        <CommunityAid
+            insideImageUrl={settings.insideImageUrl}
+            outsideCleaningImageUrl={settings.outsideCleaningImageUrl}
+        />
+    );
 }

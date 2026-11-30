@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion, useInView } from 'framer-motion';
 import { staggerContainer, fadeUp, scaleIn } from '../components/animations';
 import { StructuredData } from '../components/StructuredData';
+import { FALLBACK_SITE_SETTINGS, safeHref } from '../../lib/cmsTypes';
 
 const features = [
   {
@@ -24,7 +25,12 @@ const features = [
   },
 ];
 
-export function AboutPage() {
+export function AboutPage({
+  sideImageUrl = FALLBACK_SITE_SETTINGS.sideImageUrl,
+}: {
+  sideImageUrl?: string;
+} = {}) {
+  const resolvedSideImage = safeHref(sideImageUrl, FALLBACK_SITE_SETTINGS.sideImageUrl);
   const heroRef = React.useRef(null);
   const contentRef = React.useRef(null);
   const heroInView = useInView(heroRef, { once: true, margin: '-50px' });
@@ -113,10 +119,7 @@ export function AboutPage() {
           initial="hidden"
           animate={heroInView ? 'visible' : 'hidden'}
         >
-          <picture>
-            <source srcSet="/side.webp" type="image/webp" />
-            <img src="/side.webp" alt="Al-Rahma Islamic Center Campus" loading="lazy" decoding="async" />
-          </picture>
+          <img src={resolvedSideImage} alt="Al-Rahma Islamic Center Campus" loading="lazy" decoding="async" />
           <div className="about-image-overlay"></div>
           <div className="about-image-caption">
             <span className="about-image-title">The Campus</span>

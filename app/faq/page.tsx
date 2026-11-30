@@ -1,7 +1,10 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { Header, Footer, StructuredData } from '@/components';
+import { getPublishedFaqItemsFromFirestore, getSiteSettings, FaqItem as CmsFaqItem } from '@/lib/cms';
 import '@/FAQ.css';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
     title: 'Frequently Asked Questions (FAQ)',
@@ -26,6 +29,7 @@ const MASJID_ADDRESS = '2916 E McDowell Rd, Unit 15, Phoenix, AZ 85008';
 interface FAQItem {
     question: string;
     answer: string;
+    isPlainText?: boolean;
 }
 
 interface FAQCategory {
@@ -603,25 +607,53 @@ const faqData: FAQCategory[] = [
     },
 ];
 
-// Flatten all FAQ items for schema generation
-const allFaqItems = faqData.flatMap((cat) => cat.items);
+function groupCmsFaqItems(items: CmsFaqItem[]): FAQCategory[] {
+    const groups = new Map<string, FAQItem[]>();
+    for (const item of items) {
+        const cat = item.category || 'Community Updates';
+        const list = groups.get(cat) ?? [];
+        list.push({ question: item.question, answer: item.answer, isPlainText: true });
+        groups.set(cat, list);
+    }
+    return Array.from(groups.entries()).map(([title, catItems]) => ({
+        title,
+        icon: 'fas fa-circle-question',
+        items: catItems,
+    }));
+}
 
-// Generate the FAQPage JSON-LD schema
-const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: allFaqItems.map((item) => ({
-        '@type': 'Question',
-        name: item.question,
-        acceptedAnswer: {
-            '@type': 'Answer',
-            // Strip HTML tags for the schema text
-            text: item.answer.replace(/<[^>]*>/g, ''),
-        },
-    })),
-};
+export default async function FAQPage() {
+    const [cmsItems, settings] = await Promise.all([
+        getPublishedFaqItemsFromFirestore(),
+        getSiteSettings(),
+    ]);
 
-export default function FAQPage() {
+    // If 10+ items are managed in Firestore, render exclusively from CMS;
+    // otherwise prepend newly added CMS FAQs ahead of the built-in catalog so nothing disappears.
+    const cmsCategories = groupCmsFaqItems(cmsItems);
+    const categoriesToRender: FAQCategory[] =
+        cmsItems.length >= 10
+            ? cmsCategories
+            : [...cmsCategories, ...faqData];
+
+    const activeSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: categoriesToRender.flatMap((cat) =>
+            cat.items.map((item) => ({
+                '@type': 'Question',
+                name: item.question,
+                acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: item.answer.replace(/<[^>]*>/g, ''),
+                },
+            }))
+        ),
+    };
+
+    const telDigits = settings.phoneNumber.replace(/[^\d+]/g, '') || '+16025748750';
+    const displayPhone = settings.phoneNumber === '+16025748750' ? '(602) 574-8750' : settings.phoneNumber;
+
     return (
         <div className="faq-page">
             <StructuredData
@@ -629,9 +661,9 @@ export default function FAQPage() {
                     { name: 'Home', url: '/' },
                     { name: 'FAQ', url: '/faq' },
                 ]}
-                additionalSchemas={[faqSchema]}
+                additionalSchemas={[activeSchema]}
             />
-            <Header />
+            <Header donationUrl={settings.donationUrl} home={settings.home} />
 
             <main>
                 {/* Hero */}
@@ -646,8 +678,8 @@ export default function FAQPage() {
 
                 {/* FAQ Content */}
                 <section className="faq-content">
-                    {faqData.map((category) => (
-                        <div key={category.title} className="faq-category">
+                    {categoriesToRender.map((category, idx) => (
+                        <div key={`${category.title}-${idx}`} className="faq-category">
                             <div className="faq-category-header">
                                 <div className="faq-category-icon">
                                     <i className={category.icon}></i>
@@ -657,10 +689,16 @@ export default function FAQPage() {
                             {category.items.map((item) => (
                                 <details key={item.question} className="faq-item">
                                     <summary className="faq-question">{item.question}</summary>
-                                    <div
-                                        className="faq-answer"
-                                        dangerouslySetInnerHTML={{ __html: item.answer }}
-                                    />
+                                    {item.isPlainText ? (
+                                        <div className="faq-answer">
+                                            <p>{item.answer}</p>
+                                        </div>
+                                    ) : (
+                                        <div
+                                            className="faq-answer"
+                                            dangerouslySetInnerHTML={{ __html: item.answer }}
+                                        />
+                                    )}
                                 </details>
                             ))}
                         </div>
@@ -675,8 +713,8 @@ export default function FAQPage() {
                             We'd love to hear from you. Reach out to Al Rahma Islamic Center of Phoenix and a community member will be happy to help.
                         </p>
                         <div className="faq-cta-buttons">
-                            <a href="tel:+16025748750" className="faq-cta-btn primary">
-                                <i className="fas fa-phone"></i> Call (602) 574-8750
+                            <a href={`tel:${telDigits}`} className="faq-cta-btn primary">
+                                <i className="fas fa-phone"></i> Call {displayPhone}
                             </a>
                             <a href="/#contact" className="faq-cta-btn secondary">
                                 <i className="fas fa-envelope"></i> Contact Us
@@ -686,7 +724,7 @@ export default function FAQPage() {
                 </section>
             </main>
 
-            <Footer />
+            <Footer address={settings.address} phoneNumber={settings.phoneNumber} home={settings.home} />
         </div>
     );
 }

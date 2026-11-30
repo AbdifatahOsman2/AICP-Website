@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import Education from '@/page-components/Education';
+import { getPrograms, getSiteSettings } from '@/lib/cms';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
     title: 'Islamic Education & Arabic Classes',
@@ -10,6 +13,19 @@ export const metadata: Metadata = {
     alternates: { canonical: 'https://masjidal-rahma.com/education' },
 };
 
-export default function Page() {
-    return <Education />;
+export default async function Page() {
+    const [programs, settings] = await Promise.all([
+        getPrograms(),
+        getSiteSettings(),
+    ]);
+
+    return (
+        <Education
+            programs={programs}
+            class1ImageUrl={settings.class1ImageUrl}
+            class2ImageUrl={settings.class2ImageUrl}
+            appScreenshotImageUrl={settings.appScreenshotImageUrl}
+            phoneNumber={settings.phoneNumber}
+        />
+    );
 }

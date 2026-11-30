@@ -4,20 +4,27 @@ import React from 'react';
 import { motion, useInView } from 'framer-motion';
 import { staggerContainer, fadeUp } from './animations';
 import { CountUp } from './CountUp';
+import { FALLBACK_STATS, Stat } from '../../lib/cmsTypes';
+import { cmsRegionAttrs } from './cmsRegionAttrs';
 
-const stats = [
-  { value: 5, suffix: '', label: 'Daily Prayers' },
-  { value: 500, suffix: '+', label: 'Community Members' },
-  { value: 10, suffix: '+', label: 'Weekly Programs' },
-  { value: 1, suffix: '', label: 'United Community' },
-];
-
-export function StatsSection() {
+export function StatsSection({
+  stats = FALLBACK_STATS,
+  cmsPreview = false,
+}: {
+  stats?: Stat[];
+  cmsPreview?: boolean;
+}) {
   const ref = React.useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
 
+  if (!stats || stats.length === 0) return null;
+
   return (
-    <section className="section-gallery stats-section" ref={ref}>
+    <section
+      className="section-gallery stats-section"
+      ref={ref}
+      {...cmsRegionAttrs(cmsPreview, 'home:stats', 'Stats')}
+    >
       <div className="container">
         <motion.div
           className="stats-grid"
@@ -25,15 +32,15 @@ export function StatsSection() {
           animate={isInView ? 'visible' : 'hidden'}
           variants={staggerContainer}
         >
-          {stats.map((stat, index) => (
+          {stats.map(stat => (
             <motion.div
-              key={index}
+              key={stat.id}
               className="stat-card"
               variants={fadeUp}
               whileHover={{
                 y: -8,
                 boxShadow: '0 30px 60px -15px rgba(0,0,0,0.12)',
-                backgroundColor: '#FAFAF8'
+                backgroundColor: '#FAFAF8',
               }}
               transition={{ duration: 0.5 }}
             >
