@@ -167,7 +167,6 @@ const CommunityPage: React.FC<CommunityPageProps> = ({
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, delay: 0.2 }}
-        {...cmsRegionAttrs(cmsPreview, 'community:nav', 'Navigation', { community }, 'below-start')}
       >
         <div className="about-nav-container">
           <Link href="/" className="about-back-link">

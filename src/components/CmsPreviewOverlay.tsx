@@ -13,7 +13,6 @@ interface OverlayBox {
   top: number;
   left: number;
   width: number;
-  viewportTop: number;
   regionId: string;
   label: string;
   data: Record<string, unknown>;
@@ -64,12 +63,10 @@ function PreviewOverlayActive() {
             data = {};
           }
         }
-        const pinned = getComputedStyle(el).position === 'fixed';
         result.push({
-          top: pinned ? 0 : rect.top + window.scrollY,
-          left: pinned ? 0 : rect.left + window.scrollX,
-          width: pinned ? window.innerWidth : rect.width,
-          viewportTop: rect.top,
+          top: rect.top + window.scrollY,
+          left: rect.left + window.scrollX,
+          width: rect.width,
           regionId: el.getAttribute('data-cms-region') || '',
           label: el.getAttribute('data-cms-label') || 'Edit',
           data,
@@ -83,21 +80,13 @@ function PreviewOverlayActive() {
     const observer = new ResizeObserver(computeOverlays);
     observer.observe(document.body);
     window.addEventListener('scroll', computeOverlays, { passive: true });
-    window.addEventListener('resize', computeOverlays);
     window.addEventListener('load', computeOverlays);
     return () => {
       observer.disconnect();
       window.removeEventListener('scroll', computeOverlays);
-      window.removeEventListener('resize', computeOverlays);
       window.removeEventListener('load', computeOverlays);
     };
   }, []);
-
-  function sectionButtonTop(viewportTop: number) {
-    const clearance = window.innerWidth <= 768 ? 168 : 12;
-    if (viewportTop >= 0 && viewportTop < clearance) return clearance - viewportTop + 8;
-    return 12;
-  }
 
   function handleEdit(box: OverlayBox, event: React.MouseEvent) {
     event.preventDefault();
@@ -108,23 +97,9 @@ function PreviewOverlayActive() {
     );
   }
 
-  const headerButtons = overlays.filter(box => box.place === 'below-start');
-  const sectionButtons = overlays.filter(box => box.place !== 'below-start');
-
   return (
     <>
-      {headerButtons.map(box => (
-        <button
-          key={box.regionId}
-          type="button"
-          className="cms-section-edit-btn is-below-start"
-          onClick={event => handleEdit(box, event)}
-        >
-          <i className="fas fa-pen" />
-          Edit {box.label}
-        </button>
-      ))}
-      {sectionButtons.map(box => (
+      {overlays.map(box => (
         <div
           key={box.regionId}
           style={{
@@ -138,8 +113,8 @@ function PreviewOverlayActive() {
         >
           <button
             type="button"
-            className="cms-section-edit-btn"
-            style={{ pointerEvents: 'all', top: sectionButtonTop(box.viewportTop) }}
+            className={`cms-section-edit-btn${box.place === 'below-start' ? ' is-below-start' : ''}`}
+            style={{ pointerEvents: 'all' }}
             onClick={event => handleEdit(box, event)}
           >
             <i className="fas fa-pen" />

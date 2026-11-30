@@ -99,47 +99,11 @@
 }
 .cms-section-edit-btn i { font-size: 0.72rem; }
 
-/* Stays on the top edge of the preview. Scroll cannot drag it down with the nav. */
+/* Nav sits on top of the hero, so its edit control hangs just under the bar on the left. */
 .cms-section-edit-btn.is-below-start {
-  position: fixed;
-  top: 8px;
+  top: 96px;
   right: auto;
   left: 16px;
-  z-index: 1100;
-}
-
-@media (max-width: 768px) {
-  html.cms-preview .header,
-  html.cms-preview .about-header {
-    top: 40px;
-  }
-  html.cms-preview .home-notice,
-  html.cms-preview .home-notice-add {
-    top: calc(88px + 40px);
-  }
-  html.cms-preview .hero {
-    padding-top: calc(88px + 40px);
-  }
-  html.cms-preview .hero.has-notice {
-    padding-top: calc(88px + 28px + 40px);
-  }
-  html.cms-preview .about-hero,
-  html.cms-preview .community-hero,
-  html.cms-preview .imams-hero,
-  html.cms-preview .ca-hero,
-  html.cms-preview .prayer-hero {
-    padding-top: calc(140px + 40px);
-  }
-
-  .cms-section-edit-btn {
-    padding: 6px 10px;
-    font-size: 0.72rem;
-    max-width: calc(100vw - 20px);
-  }
-  .cms-section-edit-btn.is-below-start {
-    top: 6px;
-    left: 10px;
-  }
 }
 
 html.cms-preview [data-cms-region] {

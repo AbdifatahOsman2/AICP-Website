@@ -28,6 +28,7 @@ export function Header({
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const headerEditable = cmsPreview && pathname === '/';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -45,7 +46,7 @@ export function Header({
   return (
     <motion.header
       className={`header${isScrolled ? ' header-scrolled' : ''}${home.heroTheme === 'ramadan' || home.heroTheme === 'eid' ? ` header-theme-${home.heroTheme}` : ''}`}
-      {...cmsRegionAttrs(cmsPreview, 'home:header', 'Header', {
+      {...cmsRegionAttrs(headerEditable, 'home:header', 'Header', {
         donationUrl,
         home: {
           logoName: home.logoName,

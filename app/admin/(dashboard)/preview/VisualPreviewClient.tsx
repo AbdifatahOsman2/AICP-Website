@@ -318,7 +318,6 @@ function RegionList({
   const communityGroup = {
     label: 'Community page',
     items: [
-      { id: 'community:nav', icon: 'fas fa-bars', title: 'Navigation', data: {} },
       { id: 'community:announcements', icon: 'fas fa-bullhorn', title: 'Announcements heading', data: {} },
       { id: 'community:gallery', icon: 'fas fa-images', title: 'Gallery heading and Instagram link', data: {} },
       { id: 'community:connect', icon: 'fas fa-share-nodes', title: 'Stay connected', data: {} },
