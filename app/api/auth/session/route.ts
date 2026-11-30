@@ -5,6 +5,15 @@ import { getAllowedAdminEmails } from '@/lib/adminSession';
 
 const SESSION_EXPIRY_MS = 5 * 24 * 60 * 60 * 1000; // 5 days
 
+function tokenNeedsRefresh(error: unknown): boolean {
+  const err = error as { code?: string; message?: string };
+  const code = err.code ?? '';
+  const message = err.message ?? '';
+  return code === 'auth/id-token-revoked'
+    || code === 'auth/session-cookie-revoked'
+    || /revoked/i.test(message);
+}
+
 export async function POST(req: NextRequest) {
   if (!isFirebaseAdminConfigured()) {
     return NextResponse.json(
@@ -27,7 +36,21 @@ export async function POST(req: NextRequest) {
     }
 
     const adminAuth = getAdminAuth();
-    const decoded = await adminAuth.verifyIdToken(idToken, true);
+    let decoded;
+    try {
+      decoded = await adminAuth.verifyIdToken(idToken, true);
+    } catch (error) {
+      if (!tokenNeedsRefresh(error)) throw error;
+      decoded = await adminAuth.verifyIdToken(idToken);
+      const refreshedEmail = decoded.email?.toLowerCase() ?? '';
+      if (!refreshedEmail || !getAllowedAdminEmails().has(refreshedEmail)) {
+        return NextResponse.json(
+          { error: `Account "${decoded.email ?? 'unknown'}" is not authorized for admin access.` },
+          { status: 403 }
+        );
+      }
+      return NextResponse.json({ success: true, refreshTokenRequired: true });
+    }
 
     const allowedEmails = getAllowedAdminEmails();
     const email = decoded.email?.toLowerCase() ?? '';
@@ -52,9 +75,15 @@ export async function POST(req: NextRequest) {
     }
 
     // Exchange the verified admin ID token for a 5-day HttpOnly session cookie
-    const sessionCookie = await adminAuth.createSessionCookie(idToken, {
-      expiresIn: SESSION_EXPIRY_MS,
-    });
+    let sessionCookie: string;
+    try {
+      sessionCookie = await adminAuth.createSessionCookie(idToken, {
+        expiresIn: SESSION_EXPIRY_MS,
+      });
+    } catch (error) {
+      if (!tokenNeedsRefresh(error)) throw error;
+      return NextResponse.json({ success: true, refreshTokenRequired: true });
+    }
 
     const response = NextResponse.json({ success: true });
 
@@ -68,9 +97,10 @@ export async function POST(req: NextRequest) {
 
     return response;
   } catch (error) {
+    const code = (error as { code?: string }).code;
     console.error('[/api/auth/session]', error);
     return NextResponse.json(
-      { error: 'Failed to create session. Invalid or expired token.' },
+      { error: `Failed to create session. ${code || 'Invalid or expired token.'}` },
       { status: 401 }
     );
   }
