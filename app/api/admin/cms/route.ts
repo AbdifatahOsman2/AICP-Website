@@ -3,7 +3,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { getVerifiedAdminSession } from '@/lib/adminSession';
 import { getAdminDb, isFirebaseAdminConfigured } from '@/lib/firebaseAdmin';
 import { revalidateAllCmsPaths } from '@/lib/revalidateCms';
-import { mergeSiteSettings, getAdminAnnouncements, getAdminSiteSettings, getAdminStats } from '@/lib/cms';
+import { mergeSiteSettings, getAdminAnnouncements, getAdminImams, getAdminPrograms, getAdminSiteSettings, getAdminStats } from '@/lib/cms';
 import {
   AnnouncementAudience,
   safeHref,
@@ -160,6 +160,12 @@ export async function GET(req: NextRequest) {
     }
     if (collection === 'stats') {
       return NextResponse.json({ data: await getAdminStats() });
+    }
+    if (collection === 'imams') {
+      return NextResponse.json({ data: await getAdminImams() });
+    }
+    if (collection === 'programs') {
+      return NextResponse.json({ data: await getAdminPrograms() });
     }
     return NextResponse.json({ error: 'Invalid collection.' }, { status: 400 });
   } catch (err: unknown) {

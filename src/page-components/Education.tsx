@@ -4,28 +4,43 @@ import React from 'react';
 import Link from 'next/link';
 import { motion, Variants, useInView } from 'framer-motion';
 import { StructuredData } from '../components/StructuredData';
-import { FALLBACK_PROGRAMS, FALLBACK_SITE_SETTINGS, Program, safeHref } from '../../lib/cmsTypes';
+import { CmsPreviewOverlay } from '../components/CmsPreviewOverlay';
+import { cmsRegionAttrs } from '../components/cmsRegionAttrs';
+import {
+  EducationPageContent,
+  FALLBACK_EDUCATION_PAGE,
+  FALLBACK_PROGRAMS,
+  FALLBACK_SITE_SETTINGS,
+  Program,
+  safeHref,
+} from '../../lib/cmsTypes';
 import '../Education.css';
 
 interface EducationProps {
   programs?: Program[];
+  page?: EducationPageContent;
   class1ImageUrl?: string;
   class2ImageUrl?: string;
   appScreenshotImageUrl?: string;
   phoneNumber?: string;
+  cmsPreview?: boolean;
 }
 
 const Education: React.FC<EducationProps> = ({
   programs = FALLBACK_PROGRAMS,
+  page = FALLBACK_EDUCATION_PAGE,
   class1ImageUrl = FALLBACK_SITE_SETTINGS.class1ImageUrl,
   class2ImageUrl = FALLBACK_SITE_SETTINGS.class2ImageUrl,
   appScreenshotImageUrl = FALLBACK_SITE_SETTINGS.appScreenshotImageUrl,
   phoneNumber = FALLBACK_SITE_SETTINGS.phoneNumber,
+  cmsPreview = false,
 }) => {
   const resolvedClass1 = safeHref(class1ImageUrl, FALLBACK_SITE_SETTINGS.class1ImageUrl);
   const resolvedClass2 = safeHref(class2ImageUrl, FALLBACK_SITE_SETTINGS.class2ImageUrl);
   const resolvedAppScreenshot = safeHref(appScreenshotImageUrl, FALLBACK_SITE_SETTINGS.appScreenshotImageUrl);
   const telDigits = (phoneNumber || FALLBACK_SITE_SETTINGS.phoneNumber).replace(/[^\d+]/g, '') || '+16025748750';
+  const features = page.features;
+  const scheduleItems = page.scheduleItems;
   const heroRef = React.useRef(null);
   const programsRef = React.useRef(null);
   const heroInView = useInView(heroRef, { once: true, margin: '-50px' });
@@ -57,24 +72,6 @@ const Education: React.FC<EducationProps> = ({
     }
   };
 
-  const classFeatures = [
-    {
-      icon: 'fas fa-chalkboard-teacher',
-      title: 'Qualified Instructors',
-      description: 'Our teachers are certified Hafiz and Islamic scholars with years of teaching experience.'
-    },
-    {
-      icon: 'fas fa-users',
-      title: 'Small Class Sizes',
-      description: 'Personalized attention with a maximum of 10 students per class for optimal learning.'
-    },
-    {
-      icon: 'fas fa-chart-line',
-      title: 'Progress Tracking',
-      description: 'Regular assessments and parent updates to monitor your child\'s learning journey.'
-    }
-  ];
-
   return (
     <div className="education-page">
       <StructuredData
@@ -93,19 +90,19 @@ const Education: React.FC<EducationProps> = ({
         <div className="about-nav-container">
           <Link href="/" className="about-back-link">
             <i className="fas fa-arrow-left"></i>
-            <span>Back to Home</span>
+            <span>{page.backLabel}</span>
           </Link>
           <nav className="about-nav-links">
-            <Link href="/about" className="about-nav-link">About</Link>
-            <Link href="/education" className="about-nav-link active">Education</Link>
-            <Link href="/community" className="about-nav-link">Community</Link>
-            <Link href="/prayer-times" className="about-nav-link">Prayer Times</Link>
+            <Link href="/about" className="about-nav-link">{page.navAbout}</Link>
+            <Link href="/education" className="about-nav-link active">{page.navEducation}</Link>
+            <Link href="/community" className="about-nav-link">{page.navCommunity}</Link>
+            <Link href="/prayer-times" className="about-nav-link">{page.navPrayer}</Link>
           </nav>
         </div>
       </motion.header>
 
       {/* Hero Section */}
-      <section className="about-hero" ref={heroRef}>
+      <section className="about-hero" ref={heroRef} {...cmsRegionAttrs(cmsPreview, 'education:hero', 'Hero')}>
         <motion.div
           className="about-hero-content"
           initial="hidden"
@@ -113,11 +110,11 @@ const Education: React.FC<EducationProps> = ({
           variants={staggerContainer}
         >
           <motion.span className="about-established" variants={fadeUp}>
-            AICP Madrasah
+            {page.heroLabel}
           </motion.span>
           <motion.h1 className="about-title" variants={fadeUp}>
-            Nurturing Future<br />
-            <span className="about-title-italic">Leaders of Faith</span>
+            {page.heroTitle}<br />
+            <span className="about-title-italic">{page.heroTitleItalic}</span>
           </motion.h1>
         </motion.div>
 
@@ -131,14 +128,14 @@ const Education: React.FC<EducationProps> = ({
           <img src={resolvedClass2} alt="Students learning at AICP" loading="lazy" decoding="async" />
           <div className="about-image-overlay"></div>
           <div className="about-image-caption">
-            <span className="about-image-title">Weekend Madrasah</span>
-            <span className="about-image-subtitle">Quran & Arabic Classes</span>
+            <span className="about-image-title">{page.heroImageTitle}</span>
+            <span className="about-image-subtitle">{page.heroImageSubtitle}</span>
           </div>
         </motion.div>
       </section>
 
       {/* Programs Section */}
-      <section className="edu-programs" ref={programsRef}>
+      <section className="edu-programs" ref={programsRef} {...cmsRegionAttrs(cmsPreview, 'education:programs', 'Programs')}>
         <div className="container">
           <motion.div
             className="edu-programs-header"
@@ -147,13 +144,13 @@ const Education: React.FC<EducationProps> = ({
             variants={staggerContainer}
           >
             <motion.span className="edu-section-label" variants={fadeUp}>
-              OUR PROGRAMS
+              {page.programsLabel}
             </motion.span>
             <motion.h2 className="edu-section-title" variants={fadeUp}>
-              Comprehensive Islamic Education
+              {page.programsTitle}
             </motion.h2>
             <motion.p className="edu-section-description" variants={fadeUp}>
-              Building strong foundations in Quran, Arabic, and Islamic studies for students of all ages.
+              {page.programsDescription}
             </motion.p>
           </motion.div>
 
@@ -184,7 +181,7 @@ const Education: React.FC<EducationProps> = ({
       </section>
 
       {/* Why Choose Us Section */}
-      <section className="edu-features">
+      <section className="edu-features" {...cmsRegionAttrs(cmsPreview, 'education:features', 'Features')}>
         <div className="container">
           <motion.div
             className="edu-features-header"
@@ -194,13 +191,13 @@ const Education: React.FC<EducationProps> = ({
             variants={staggerContainer}
           >
             <motion.span className="edu-section-label" variants={fadeUp}>
-              WHY CHOOSE AICP
+              {page.featuresLabel}
             </motion.span>
             <motion.h2 className="edu-section-title" variants={fadeUp}>
-              Excellence in Islamic Education
+              {page.featuresTitle}
             </motion.h2>
             <motion.p className="edu-section-description" variants={fadeUp}>
-              Our commitment to quality teaching and nurturing environments sets us apart.
+              {page.featuresDescription}
             </motion.p>
           </motion.div>
           <motion.div
@@ -210,7 +207,7 @@ const Education: React.FC<EducationProps> = ({
             viewport={{ once: true, margin: "-100px" }}
             variants={staggerContainer}
           >
-            {classFeatures.map((feature, index) => (
+            {features.map((feature, index) => (
               <motion.div
                 key={index}
                 className="edu-feature-card"
@@ -228,7 +225,7 @@ const Education: React.FC<EducationProps> = ({
       </section>
 
       {/* Schedule Section */}
-      <section className="edu-schedule">
+      <section className="edu-schedule" {...cmsRegionAttrs(cmsPreview, 'education:schedule', 'Schedule')}>
         <div className="container">
           <motion.div
             className="edu-schedule-grid"
@@ -238,38 +235,25 @@ const Education: React.FC<EducationProps> = ({
             variants={staggerContainer}
           >
             <motion.div className="edu-schedule-content" variants={fadeUp}>
-              <span className="edu-section-label accent">CLASS SCHEDULE</span>
-              <h2 className="edu-section-title">Flexible Learning Options</h2>
+              <span className="edu-section-label accent">{page.scheduleLabel}</span>
+              <h2 className="edu-section-title">{page.scheduleTitle}</h2>
               <p className="edu-schedule-description">
-                We offer classes throughout the week to accommodate busy family schedules.
-                Our programs run during evenings and weekends to ensure every child can participate.
+                {page.scheduleDescription}
               </p>
               <div className="edu-schedule-times">
-                <div className="edu-schedule-item">
-                  <i className="fas fa-sun"></i>
-                  <div>
-                    <h4>Weekend Classes</h4>
-                    <p>Saturday & Sunday: 10:00 AM - 1:00 PM</p>
+                {scheduleItems.map(item => (
+                  <div className="edu-schedule-item" key={`${item.title}-${item.detail}`}>
+                    <i className={item.icon}></i>
+                    <div>
+                      <h4>{item.title}</h4>
+                      <p>{item.detail}</p>
+                    </div>
                   </div>
-                </div>
-                <div className="edu-schedule-item">
-                  <i className="fas fa-moon"></i>
-                  <div>
-                    <h4>Evening Classes</h4>
-                    <p>Monday - Thursday: 5:00 PM - 7:00 PM</p>
-                  </div>
-                </div>
-                <div className="edu-schedule-item">
-                  <i className="fas fa-star"></i>
-                  <div>
-                    <h4>Summer Intensive</h4>
-                    <p>June - August: Full-day programs available</p>
-                  </div>
-                </div>
+                ))}
               </div>
               <Link href="/register" className="edu-enroll-btn">
                 <i className="fas fa-user-plus"></i>
-                Enroll Your Child
+                {page.scheduleButton}
               </Link>
             </motion.div>
             <motion.div
@@ -283,7 +267,7 @@ const Education: React.FC<EducationProps> = ({
       </section>
 
       {/* App Section - Compact */}
-      <section className="edu-app-section">
+      <section className="edu-app-section" {...cmsRegionAttrs(cmsPreview, 'education:app', 'App')}>
         <div className="container">
           <motion.div
             className="edu-app-container"
@@ -293,25 +277,24 @@ const Education: React.FC<EducationProps> = ({
             variants={staggerContainer}
           >
             <motion.div className="edu-app-content" variants={fadeUp}>
-              <span className="edu-section-label">STAY CONNECTED</span>
-              <h2 className="edu-section-title">Track Progress with Our App</h2>
+              <span className="edu-section-label">{page.appLabel}</span>
+              <h2 className="edu-section-title">{page.appTitle}</h2>
               <p className="edu-app-description">
-                Download the Alrhma Academy app to stay updated on your child's learning journey.
-                View lesson history, receive teacher feedback, and never miss an important update.
+                {page.appDescription}
               </p>
               <div className="edu-app-buttons">
-                <button type="button" className="edu-app-btn ios" aria-label="Download on the App Store - Coming Soon">
+                <button type="button" className="edu-app-btn ios" aria-label={`${page.appStoreSmall} ${page.appStoreName}`}>
                   <i className="fab fa-apple"></i>
                   <div>
-                    <span>Download on the</span>
-                    <strong>App Store</strong>
+                    <span>{page.appStoreSmall}</span>
+                    <strong>{page.appStoreName}</strong>
                   </div>
                 </button>
-                <button type="button" className="edu-app-btn android" aria-label="Get it on Google Play - Coming Soon">
+                <button type="button" className="edu-app-btn android" aria-label={`${page.playSmall} ${page.playName}`}>
                   <i className="fab fa-google-play"></i>
                   <div>
-                    <span>Get it on</span>
-                    <strong>Google Play</strong>
+                    <span>{page.playSmall}</span>
+                    <strong>{page.playName}</strong>
                   </div>
                 </button>
               </div>
@@ -329,7 +312,7 @@ const Education: React.FC<EducationProps> = ({
       </section>
 
       {/* CTA Section */}
-      <section className="edu-cta">
+      <section className="edu-cta" {...cmsRegionAttrs(cmsPreview, 'education:cta', 'Call to action')}>
         <div className="edu-cta-container">
           <motion.h2
             className="edu-cta-title"
@@ -338,7 +321,7 @@ const Education: React.FC<EducationProps> = ({
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
           >
-            Ready to Begin Your Child's Journey?
+            {page.ctaTitle}
           </motion.h2>
           <motion.p
             className="edu-cta-description"
@@ -347,7 +330,7 @@ const Education: React.FC<EducationProps> = ({
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.1 }}
           >
-            Registration is open for all programs. Contact us today to learn more about our classes and schedule a visit.
+            {page.ctaDescription}
           </motion.p>
           <motion.div
             className="edu-cta-buttons"
@@ -356,17 +339,17 @@ const Education: React.FC<EducationProps> = ({
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            <Link href="/register" className="edu-cta-btn-primary">Register Now</Link>
+            <Link href="/register" className="edu-cta-btn-primary">{page.ctaPrimary}</Link>
             <a href={`tel:${telDigits}`} className="edu-cta-btn-outline">
               <i className="fas fa-phone"></i>
-              Call Us
+              {page.ctaCall}
             </a>
           </motion.div>
         </div>
       </section>
 
       {/* Footer - Same as About page */}
-      <footer className="about-footer">
+      <footer className="about-footer" {...cmsRegionAttrs(cmsPreview, 'education:footer', 'Footer')}>
         <div className="container">
           <div className="about-footer-content">
             <div className="about-footer-brand">
@@ -374,16 +357,17 @@ const Education: React.FC<EducationProps> = ({
                 <i className="fas fa-mosque"></i>
               </div>
               <div className="logo-text">
-                <span className="logo-name" style={{ color: 'var(--primary)' }}>Al Rahma</span>
-                <span className="logo-tagline" style={{ color: 'rgba(26,26,26,0.5)' }}>Islamic Center of Phoenix</span>
+                <span className="logo-name" style={{ color: 'var(--primary)' }}>{page.footerName}</span>
+                <span className="logo-tagline" style={{ color: 'rgba(26,26,26,0.5)' }}>{page.footerTagline}</span>
               </div>
             </div>
             <p className="about-footer-copyright">
-              © {new Date().getFullYear()} Al Rahma Islamic Center of Phoenix
+              © {new Date().getFullYear()} {page.footerCopyright}
             </p>
           </div>
         </div>
       </footer>
+      {cmsPreview ? <CmsPreviewOverlay /> : null}
     </div>
   );
 };

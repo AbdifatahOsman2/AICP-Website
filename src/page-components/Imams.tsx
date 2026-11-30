@@ -4,17 +4,30 @@ import React from 'react';
 import Link from 'next/link';
 import { motion, useInView } from 'framer-motion';
 import { StructuredData } from '../components/StructuredData';
-import { FALLBACK_IMAMS, FALLBACK_SITE_SETTINGS, Imam as CmsImam, safeHref } from '../../lib/cmsTypes';
+import { CmsPreviewOverlay } from '../components/CmsPreviewOverlay';
+import { cmsRegionAttrs } from '../components/cmsRegionAttrs';
+import {
+  FALLBACK_IMAMS,
+  FALLBACK_IMAMS_PAGE,
+  FALLBACK_SITE_SETTINGS,
+  Imam as CmsImam,
+  ImamsPageContent,
+  safeHref,
+} from '../../lib/cmsTypes';
 import '../Imams.css';
 
 interface ImamsProps {
   imams?: CmsImam[];
+  page?: ImamsPageContent;
   phoneNumber?: string;
+  cmsPreview?: boolean;
 }
 
 const Imams: React.FC<ImamsProps> = ({
   imams = FALLBACK_IMAMS,
+  page = FALLBACK_IMAMS_PAGE,
   phoneNumber = FALLBACK_SITE_SETTINGS.phoneNumber,
+  cmsPreview = false,
 }) => {
   const heroRef = React.useRef(null);
   const contentRef = React.useRef(null);
@@ -56,12 +69,12 @@ const Imams: React.FC<ImamsProps> = ({
       >
         <Link href="/" className="imams-back-link">
           <i className="fas fa-arrow-left"></i>
-          <span>Back to Home</span>
+          <span>{page.backLabel}</span>
         </Link>
       </motion.header>
 
       {/* Hero Section */}
-      <section className="imams-hero" ref={heroRef}>
+      <section className="imams-hero" ref={heroRef} {...cmsRegionAttrs(cmsPreview, 'imams:hero', 'Hero')}>
         <motion.div
           className="imams-hero-content"
           initial="hidden"
@@ -69,19 +82,19 @@ const Imams: React.FC<ImamsProps> = ({
           variants={staggerContainer}
         >
           <motion.span className="imams-label" variants={fadeUp}>
-            SPIRITUAL LEADERSHIP
+            {page.heroLabel}
           </motion.span>
           <motion.h1 className="imams-title" variants={fadeUp}>
-            Our Imams
+            {page.heroTitle}
           </motion.h1>
           <motion.p className="imams-subtitle" variants={fadeUp}>
-            Dedicated leaders guiding our community with knowledge, wisdom, and compassion
+            {page.heroSubtitle}
           </motion.p>
         </motion.div>
       </section>
 
       {/* Imams Section */}
-      <section className="imams-content" ref={contentRef}>
+      <section className="imams-content" ref={contentRef} {...cmsRegionAttrs(cmsPreview, 'imams:list', 'Imams')}>
         <div className="container">
           <motion.div
             className="imams-grid"
@@ -127,7 +140,7 @@ const Imams: React.FC<ImamsProps> = ({
       </section>
 
       {/* Contact CTA */}
-      <section className="imams-cta">
+      <section className="imams-cta" {...cmsRegionAttrs(cmsPreview, 'imams:cta', 'Call to action')}>
         <div className="container">
           <motion.div
             className="imams-cta-content"
@@ -136,18 +149,18 @@ const Imams: React.FC<ImamsProps> = ({
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
           >
-            <h3>Need Spiritual Guidance?</h3>
-            <p>Our Imams are here to support you. Reach out for counseling, questions, or guidance.</p>
+            <h3>{page.ctaTitle}</h3>
+            <p>{page.ctaDescription}</p>
             <a href={`tel:${telDigits}`} className="imams-cta-btn">
               <i className="fas fa-phone"></i>
-              Contact Us
+              {page.ctaButton}
             </a>
           </motion.div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="imams-footer">
+      <footer className="imams-footer" {...cmsRegionAttrs(cmsPreview, 'imams:footer', 'Footer')}>
         <div className="container">
           <div className="imams-footer-content">
             <Link href="/" className="imams-footer-brand">
@@ -157,16 +170,17 @@ const Imams: React.FC<ImamsProps> = ({
                 className="imams-footer-logo-img"
               />
               <div className="logo-text">
-                <span className="logo-name">Al Rahma</span>
-                <span className="logo-tagline">Islamic Center of Phoenix</span>
+                <span className="logo-name">{page.footerName}</span>
+                <span className="logo-tagline">{page.footerTagline}</span>
               </div>
             </Link>
             <p className="imams-footer-copyright">
-              © {new Date().getFullYear()} Al Rahma Islamic Center of Phoenix
+              © {new Date().getFullYear()} {page.footerCopyright}
             </p>
           </div>
         </div>
       </footer>
+      {cmsPreview ? <CmsPreviewOverlay /> : null}
     </div>
   );
 };

@@ -22,6 +22,10 @@ export type RegionKind =
   | 'image'
   | 'home'
   | 'community'
+  | 'education'
+  | 'about'
+  | 'imams'
+  | 'aid'
   | 'reading'
   | 'reading-page';
 
@@ -45,6 +49,10 @@ export function parseRegionId(regionId: string): ParsedRegion {
     image:        'Site Image',
     home:         'Homepage',
     community:    'Community page',
+    education:    'Education page',
+    about:        'About page',
+    imams:        'Imams page',
+    aid:          'Community Aid page',
     reading:      'Reading',
     'reading-page': 'Reading page',
   };
@@ -73,6 +81,21 @@ export function parseRegionId(regionId: string): ParsedRegion {
     connect:       'Stay connected',
     footer:        'Page footer',
   };
+  const sectionLabels: Record<string, string> = {
+    nav: 'Page navigation',
+    hero: 'Hero',
+    programs: 'Programs',
+    features: 'Features',
+    schedule: 'Schedule',
+    app: 'App',
+    cta: 'Call to action',
+    footer: 'Page footer',
+    story: 'Our story',
+    list: 'Imams',
+    stats: 'Impact numbers',
+    featured: 'Together we serve',
+    opportunities: 'Volunteer opportunities',
+  };
   return {
     kind: kind as RegionKind,
     id,
@@ -84,7 +107,9 @@ export function parseRegionId(regionId: string): ParsedRegion {
           ? (homeLabels[id ?? ''] ?? 'Homepage')
           : kind === 'community'
             ? (communityLabels[id ?? ''] ?? 'Community page')
-            : (labelMap[kind] ?? kind),
+            : kind === 'education' || kind === 'about' || kind === 'imams' || kind === 'aid'
+              ? (sectionLabels[id ?? ''] ?? labelMap[kind] ?? kind)
+              : (labelMap[kind] ?? kind),
   };
 }
 

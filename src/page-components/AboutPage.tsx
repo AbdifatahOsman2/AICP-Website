@@ -5,30 +5,18 @@ import Link from 'next/link';
 import { motion, useInView } from 'framer-motion';
 import { staggerContainer, fadeUp, scaleIn } from '../components/animations';
 import { StructuredData } from '../components/StructuredData';
-import { FALLBACK_SITE_SETTINGS, safeHref } from '../../lib/cmsTypes';
-
-const features = [
-  {
-    icon: 'fas fa-archway',
-    title: 'Architectural Harmony',
-    description: 'The golden dome reflects the light of knowledge, while our spacious halls are designed with minimalism to minimize distraction during prayer. The structure utilizes sustainable materials, blending environmental responsibility with spiritual stewardship.',
-  },
-  {
-    icon: 'fas fa-users',
-    title: 'Community First',
-    description: 'We believe the heart of the Masjid is its people. From youth programs in our community center to interfaith dialogues held in our courtyard, Al-Rahma is an open door to anyone seeking understanding and connection.',
-  },
-  {
-    icon: 'fas fa-graduation-cap',
-    title: 'Education & Growth',
-    description: 'Our adjoining library and classrooms provide resources for Islamic studies, Arabic language learning, and modern skills workshops, empowering the next generation of leaders.',
-  },
-];
+import { CmsPreviewOverlay } from '../components/CmsPreviewOverlay';
+import { cmsRegionAttrs } from '../components/cmsRegionAttrs';
+import { AboutPageContent, FALLBACK_ABOUT_PAGE, FALLBACK_SITE_SETTINGS, safeHref } from '../../lib/cmsTypes';
 
 export function AboutPage({
   sideImageUrl = FALLBACK_SITE_SETTINGS.sideImageUrl,
+  page = FALLBACK_ABOUT_PAGE,
+  cmsPreview = false,
 }: {
   sideImageUrl?: string;
+  page?: AboutPageContent;
+  cmsPreview?: boolean;
 } = {}) {
   const resolvedSideImage = safeHref(sideImageUrl, FALLBACK_SITE_SETTINGS.sideImageUrl);
   const heroRef = React.useRef(null);
@@ -78,19 +66,19 @@ export function AboutPage({
         <div className="about-nav-container">
           <Link href="/" className="about-back-link">
             <i className="fas fa-arrow-left"></i>
-            <span>Back to Home</span>
+            <span>{page.backLabel}</span>
           </Link>
           <nav className="about-nav-links">
-            <Link href="/about" className="about-nav-link active">About</Link>
-            <Link href="/education" className="about-nav-link">Education</Link>
-            <Link href="/community" className="about-nav-link">Community</Link>
-            <Link href="/prayer-times" className="about-nav-link">Prayer Times</Link>
+            <Link href="/about" className="about-nav-link active">{page.navAbout}</Link>
+            <Link href="/education" className="about-nav-link">{page.navEducation}</Link>
+            <Link href="/community" className="about-nav-link">{page.navCommunity}</Link>
+            <Link href="/prayer-times" className="about-nav-link">{page.navPrayer}</Link>
           </nav>
         </div>
       </motion.header>
 
       {/* Hero Section */}
-      <section className="about-hero" ref={heroRef}>
+      <section className="about-hero" ref={heroRef} {...cmsRegionAttrs(cmsPreview, 'about:hero', 'Hero')}>
         <motion.div
           className="about-hero-content"
           initial="hidden"
@@ -101,14 +89,14 @@ export function AboutPage({
             className="about-established"
             variants={fadeUp}
           >
-            Established 1998
+            {page.heroLabel}
           </motion.span>
           <motion.h1
             className="about-title"
             variants={fadeUp}
           >
-            A Sanctuary of<br />
-            <span className="about-title-italic">Peace & Reflection</span>
+            {page.heroTitle}<br />
+            <span className="about-title-italic">{page.heroTitleItalic}</span>
           </motion.h1>
         </motion.div>
 
@@ -122,8 +110,8 @@ export function AboutPage({
           <img src={resolvedSideImage} alt="Al-Rahma Islamic Center Campus" loading="lazy" decoding="async" />
           <div className="about-image-overlay"></div>
           <div className="about-image-caption">
-            <span className="about-image-title">The Campus</span>
-            <span className="about-image-subtitle">South Entrance • Sunset View</span>
+            <span className="about-image-title">{page.heroImageTitle}</span>
+            <span className="about-image-subtitle">{page.heroImageSubtitle}</span>
           </div>
         </motion.div>
       </section>
@@ -138,23 +126,13 @@ export function AboutPage({
             variants={staggerContainer}
           >
             {/* Left Column - Story */}
-            <motion.div className="about-story" variants={fadeUp}>
+            <motion.div className="about-story" variants={fadeUp} {...cmsRegionAttrs(cmsPreview, 'about:story', 'Story')}>
               <h2 className="about-story-title">
-                Bridging tradition with modern community needs.
+                {page.storyTitle}
               </h2>
               <div className="about-story-text">
-                <p>
-                  Masjid Al-Rahma is more than a place of worship; it is a spiritual
-                  home designed to nurture the soul and intellect. Founded over
-                  two decades ago, our vision has always been to create a space
-                  that breathes tranquility.
-                </p>
-                <p>
-                  Inspired by the geometric harmony of traditional Islamic
-                  architecture yet rooted in the contemporary landscape of our
-                  city, the Masjid stands as a testament to the enduring relevance
-                  of faith.
-                </p>
+                <p>{page.storyParagraph1}</p>
+                <p>{page.storyParagraph2}</p>
               </div>
               <Link href="/imams" className="about-history-link">
                 <motion.span
@@ -162,7 +140,7 @@ export function AboutPage({
                   whileHover={{ x: 8 }}
                   transition={{ duration: 0.3 }}
                 >
-                  Meet Our Leadership &amp; Imams <i className="fas fa-arrow-right"></i>
+                  {page.storyLink} <i className="fas fa-arrow-right"></i>
                 </motion.span>
               </Link>
             </motion.div>
@@ -171,8 +149,9 @@ export function AboutPage({
             <motion.div
               className="about-features"
               variants={staggerContainer}
+              {...cmsRegionAttrs(cmsPreview, 'about:features', 'Features')}
             >
-              {features.map((feature, index) => (
+              {page.features.map((feature, index) => (
                 <motion.div
                   key={index}
                   className="about-feature-card"
@@ -195,7 +174,7 @@ export function AboutPage({
       </section>
 
       {/* Footer */}
-      <footer className="about-footer">
+      <footer className="about-footer" {...cmsRegionAttrs(cmsPreview, 'about:footer', 'Footer')}>
         <div className="container">
           <div className="about-footer-content">
             <div className="about-footer-brand">
@@ -203,16 +182,17 @@ export function AboutPage({
                 <i className="fas fa-mosque"></i>
               </div>
               <div className="logo-text">
-                <span className="logo-name" style={{ color: 'var(--primary)' }}>Al Rahma</span>
-                <span className="logo-tagline" style={{ color: 'rgba(26,26,26,0.5)' }}>Islamic Center of Phoenix</span>
+                <span className="logo-name" style={{ color: 'var(--primary)' }}>{page.footerName}</span>
+                <span className="logo-tagline" style={{ color: 'rgba(26,26,26,0.5)' }}>{page.footerTagline}</span>
               </div>
             </div>
             <p className="about-footer-copyright">
-              © {new Date().getFullYear()} Al Rahma Islamic Center of Phoenix
+              © {new Date().getFullYear()} {page.footerCopyright}
             </p>
           </div>
         </div>
       </footer>
+      {cmsPreview ? <CmsPreviewOverlay /> : null}
     </div>
   );
 }

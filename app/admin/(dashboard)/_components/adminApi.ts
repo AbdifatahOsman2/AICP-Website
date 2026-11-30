@@ -28,7 +28,7 @@ export async function saveCmsItem<T extends object>(
 }
 
 export async function fetchCmsCollection<T>(
-  collection: 'announcements' | 'stats' | 'siteSettings',
+  collection: 'announcements' | 'stats' | 'imams' | 'programs' | 'siteSettings',
 ): Promise<T> {
   const res = await fetch(`/api/admin/cms?collection=${collection}`, {
     headers: { Accept: 'application/json' },

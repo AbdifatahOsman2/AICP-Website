@@ -163,6 +163,127 @@ export interface CommunityPageContent {
   footerAidLabel: string;
 }
 
+export interface IconTextCard {
+  icon: string;
+  title: string;
+  description: string;
+}
+
+export interface ScheduleItem {
+  icon: string;
+  title: string;
+  detail: string;
+}
+
+export interface AidStat {
+  number: string;
+  label: string;
+}
+
+export interface AidOpportunity {
+  icon: string;
+  category: string;
+  title: string;
+  description: string;
+  commitment: string;
+}
+
+export interface EducationPageContent {
+  backLabel: string;
+  navAbout: string;
+  navEducation: string;
+  navCommunity: string;
+  navPrayer: string;
+  heroLabel: string;
+  heroTitle: string;
+  heroTitleItalic: string;
+  heroImageTitle: string;
+  heroImageSubtitle: string;
+  programsLabel: string;
+  programsTitle: string;
+  programsDescription: string;
+  featuresLabel: string;
+  featuresTitle: string;
+  featuresDescription: string;
+  features: IconTextCard[];
+  scheduleLabel: string;
+  scheduleTitle: string;
+  scheduleDescription: string;
+  scheduleButton: string;
+  scheduleItems: ScheduleItem[];
+  appLabel: string;
+  appTitle: string;
+  appDescription: string;
+  appStoreSmall: string;
+  appStoreName: string;
+  playSmall: string;
+  playName: string;
+  ctaTitle: string;
+  ctaDescription: string;
+  ctaPrimary: string;
+  ctaCall: string;
+  footerName: string;
+  footerTagline: string;
+  footerCopyright: string;
+}
+
+export interface AboutPageContent {
+  backLabel: string;
+  navAbout: string;
+  navEducation: string;
+  navCommunity: string;
+  navPrayer: string;
+  heroLabel: string;
+  heroTitle: string;
+  heroTitleItalic: string;
+  heroImageTitle: string;
+  heroImageSubtitle: string;
+  storyTitle: string;
+  storyParagraph1: string;
+  storyParagraph2: string;
+  storyLink: string;
+  features: IconTextCard[];
+  footerName: string;
+  footerTagline: string;
+  footerCopyright: string;
+}
+
+export interface ImamsPageContent {
+  backLabel: string;
+  heroLabel: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  ctaTitle: string;
+  ctaDescription: string;
+  ctaButton: string;
+  footerName: string;
+  footerTagline: string;
+  footerCopyright: string;
+}
+
+export interface CommunityAidPageContent {
+  backLabel: string;
+  heroLabel: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  heroButton: string;
+  stats: AidStat[];
+  featuredTitle: string;
+  featuredParagraph1: string;
+  featuredParagraph2: string;
+  featuredQuote: string;
+  featuredCite: string;
+  opportunitiesTitle: string;
+  opportunitiesDescription: string;
+  opportunities: AidOpportunity[];
+  ctaTitle: string;
+  ctaDescription: string;
+  ctaButton: string;
+  footerName: string;
+  footerTagline: string;
+  footerCopyright: string;
+}
+
 export interface SiteSettings {
   heroTitle:               string;
   heroSubtitle:            string;
@@ -181,6 +302,10 @@ export interface SiteSettings {
   appScreenshotImageUrl:   string;
   home:                    HomeContent;
   communityPage:           CommunityPageContent;
+  educationPage:           EducationPageContent;
+  aboutPage:               AboutPageContent;
+  imamsPage:               ImamsPageContent;
+  communityAidPage:        CommunityAidPageContent;
   readings:                Reading[];
 }
 
@@ -256,6 +381,10 @@ export { mergeReadings };
 export type { Reading };
 export const FALLBACK_HOME: HomeContent = FALLBACK_SITE_SETTINGS.home;
 export const FALLBACK_COMMUNITY_PAGE: CommunityPageContent = FALLBACK_SITE_SETTINGS.communityPage;
+export const FALLBACK_EDUCATION_PAGE: EducationPageContent = FALLBACK_SITE_SETTINGS.educationPage;
+export const FALLBACK_ABOUT_PAGE: AboutPageContent = FALLBACK_SITE_SETTINGS.aboutPage;
+export const FALLBACK_IMAMS_PAGE: ImamsPageContent = FALLBACK_SITE_SETTINGS.imamsPage;
+export const FALLBACK_COMMUNITY_AID_PAGE: CommunityAidPageContent = FALLBACK_SITE_SETTINGS.communityAidPage;
 
 const COMMUNITY_URL_KEYS = new Set<keyof CommunityPageContent>([
   'facebookUrl',
@@ -288,6 +417,56 @@ const HOME_URL_KEYS = new Set<keyof HomeContent>([
 function asRecord(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   return value as Record<string, unknown>;
+}
+
+function mergeCardList<T extends object>(raw: unknown, fallback: T[]): T[] {
+  if (!Array.isArray(raw)) return fallback.map(item => ({ ...item }));
+  const sample = fallback[0];
+  const keys = sample ? (Object.keys(sample) as Array<keyof T>) : [];
+  return raw.flatMap(item => {
+    const src = asRecord(item);
+    const next = {} as T;
+    let filled = false;
+    keys.forEach(key => {
+      const value = src[key as string];
+      const text = typeof value === 'string' ? value.trim().slice(0, 2000) : '';
+      if (text) filled = true;
+      next[key] = text as T[keyof T];
+    });
+    return filled ? [next] : [];
+  });
+}
+
+function mergePageCopy<T extends object>(fallback: T, raw: unknown, arrayKeys: Array<keyof T>): T {
+  const src = asRecord(raw);
+  const next = { ...fallback };
+  (Object.keys(fallback) as Array<keyof T>).forEach(key => {
+    if (arrayKeys.includes(key)) {
+      next[key] = mergeCardList(src[key as string], fallback[key] as object[]) as T[keyof T];
+      return;
+    }
+    if (typeof fallback[key] !== 'string') return;
+    if (!Object.prototype.hasOwnProperty.call(src, key) || typeof src[key as string] !== 'string') return;
+    const text = (src[key as string] as string).trim().slice(0, 4000);
+    next[key] = (text || fallback[key]) as T[keyof T];
+  });
+  return next;
+}
+
+export function mergeEducationPage(raw: unknown): EducationPageContent {
+  return mergePageCopy(FALLBACK_EDUCATION_PAGE, raw, ['features', 'scheduleItems']);
+}
+
+export function mergeAboutPage(raw: unknown): AboutPageContent {
+  return mergePageCopy(FALLBACK_ABOUT_PAGE, raw, ['features']);
+}
+
+export function mergeImamsPage(raw: unknown): ImamsPageContent {
+  return mergePageCopy(FALLBACK_IMAMS_PAGE, raw, []);
+}
+
+export function mergeCommunityAidPage(raw: unknown): CommunityAidPageContent {
+  return mergePageCopy(FALLBACK_COMMUNITY_AID_PAGE, raw, ['stats', 'opportunities']);
 }
 
 function mergeLabelList(value: unknown, fallback: string[]): string[] {

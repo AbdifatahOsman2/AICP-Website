@@ -17,8 +17,12 @@ import {
   Program,
   SiteSettings,
   Stat,
+  mergeAboutPage,
+  mergeCommunityAidPage,
   mergeCommunityPage,
+  mergeEducationPage,
   mergeHomeContent,
+  mergeImamsPage,
   mergeReadings,
   safeDonationUrl,
   safeHref,
@@ -119,8 +123,17 @@ function mapSiteSettings(d: DocumentData): SiteSettings {
     appScreenshotImageUrl:   safeHref(typeof d.appScreenshotImageUrl === 'string' ? d.appScreenshotImageUrl : '', FALLBACK_SITE_SETTINGS.appScreenshotImageUrl),
     home:                    mergeHomeContent(d.home),
     communityPage:           mergeCommunityPage(d.communityPage),
+    educationPage:           mergeEducationPage(d.educationPage),
+    aboutPage:               mergeAboutPage(d.aboutPage),
+    imamsPage:               mergeImamsPage(d.imamsPage),
+    communityAidPage:        mergeCommunityAidPage(d.communityAidPage),
     readings:                mergeReadings(d.readings),
   };
+}
+
+function asPageRecord(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  return value as Record<string, unknown>;
 }
 
 const SITE_TEXT_LIMITS = {
@@ -183,6 +196,19 @@ export function mergeSiteSettings(
         ? (raw.communityPage as Record<string, unknown>)
         : {};
     next.communityPage = mergeCommunityPage({ ...base.communityPage, ...incoming });
+  }
+
+  if ('educationPage' in raw) {
+    next.educationPage = mergeEducationPage({ ...base.educationPage, ...asPageRecord(raw.educationPage) });
+  }
+  if ('aboutPage' in raw) {
+    next.aboutPage = mergeAboutPage({ ...base.aboutPage, ...asPageRecord(raw.aboutPage) });
+  }
+  if ('imamsPage' in raw) {
+    next.imamsPage = mergeImamsPage({ ...base.imamsPage, ...asPageRecord(raw.imamsPage) });
+  }
+  if ('communityAidPage' in raw) {
+    next.communityAidPage = mergeCommunityAidPage({ ...base.communityAidPage, ...asPageRecord(raw.communityAidPage) });
   }
 
   if ('readings' in raw) {

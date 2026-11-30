@@ -287,13 +287,62 @@ function RegionList({
       { id: 'community:footer', icon: 'fas fa-copyright', title: 'Footer', data: {} },
     ],
   };
+  const educationGroup = {
+    label: 'Education page',
+    items: [
+      { id: 'education:hero', icon: 'fas fa-image', title: 'Hero — text and photo', data: {} },
+      { id: 'education:programs', icon: 'fas fa-graduation-cap', title: 'Programs — add, edit, remove', data: {} },
+      { id: 'education:features', icon: 'fas fa-star', title: 'Why choose us', data: {} },
+      { id: 'education:schedule', icon: 'fas fa-clock', title: 'Schedule — text, times, and photo', data: {} },
+      { id: 'education:app', icon: 'fas fa-mobile-screen', title: 'App section', data: {} },
+      { id: 'education:cta', icon: 'fas fa-phone', title: 'Call to action', data: {} },
+      { id: 'education:footer', icon: 'fas fa-copyright', title: 'Footer', data: {} },
+    ],
+  };
+  const aboutGroup = {
+    label: 'About page',
+    items: [
+      { id: 'about:hero', icon: 'fas fa-image', title: 'Hero — text and photo', data: {} },
+      { id: 'about:story', icon: 'fas fa-book-open', title: 'Our story', data: {} },
+      { id: 'about:features', icon: 'fas fa-star', title: 'Features — add, edit, remove', data: {} },
+      { id: 'about:footer', icon: 'fas fa-copyright', title: 'Footer', data: {} },
+    ],
+  };
+  const imamsGroup = {
+    label: 'Imams page',
+    items: [
+      { id: 'imams:hero', icon: 'fas fa-heading', title: 'Hero', data: {} },
+      { id: 'imams:list', icon: 'fas fa-user-tie', title: 'Imams — add, edit, remove', data: {} },
+      { id: 'imams:cta', icon: 'fas fa-phone', title: 'Call to action', data: {} },
+      { id: 'imams:footer', icon: 'fas fa-copyright', title: 'Footer', data: {} },
+    ],
+  };
+  const aidGroup = {
+    label: 'Community Aid page',
+    items: [
+      { id: 'aid:hero', icon: 'fas fa-image', title: 'Hero — text and photo', data: {} },
+      { id: 'aid:stats', icon: 'fas fa-chart-bar', title: 'Impact numbers', data: {} },
+      { id: 'aid:featured', icon: 'fas fa-image', title: 'Together we serve', data: {} },
+      { id: 'aid:opportunities', icon: 'fas fa-hand-holding-heart', title: 'Volunteer opportunities', data: {} },
+      { id: 'aid:cta', icon: 'fas fa-user-plus', title: 'Call to action', data: {} },
+      { id: 'aid:footer', icon: 'fas fa-copyright', title: 'Footer', data: {} },
+    ],
+  };
+  const pageGroups: Record<string, typeof educationGroup[]> = {
+    '/education': [educationGroup],
+    '/about': [aboutGroup],
+    '/imams': [imamsGroup],
+    '/community-aid': [aidGroup],
+  };
   const groups = activePage === '/'
     ? [homeGroup]
     : activePage === '/community'
       ? [communityGroup]
-      : readingPage
-        ? []
-        : otherGroups;
+      : pageGroups[activePage]
+        ? pageGroups[activePage]
+        : readingPage
+          ? []
+          : otherGroups;
 
   return (
     <div className="region-list">
@@ -319,7 +368,9 @@ function RegionList({
           ? 'Switch to Preview and use Edit page on the article. That popup sets the photo, and the page colors follow the photo.'
           : activePage === '/community'
             ? 'Announcement cards are managed on the Announcements page. Gallery photos stay in place for Instagram.'
-            : 'Homepage sections open in the drawer, including photos and add or remove for stats and announcements.'}
+            : pageGroups[activePage]
+              ? 'Each section opens in the drawer. Lists can be added, reordered, and removed.'
+              : 'Homepage sections open in the drawer, including photos and add or remove for stats and announcements.'}
       </p>
     </div>
   );

@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Announcement, SiteSettings, Stat } from '@/lib/cmsTypes';
+import { Announcement, Imam, Program, SiteSettings, Stat } from '@/lib/cmsTypes';
 import { deleteCmsItem, fetchCmsCollection, saveCmsItem } from './adminApi';
 import { ImageUploadField } from './ImageUploadField';
 import { parseRegionId, readingEditTarget } from './CmsRegionMap';
 import { FALLBACK_SITE_SETTINGS } from '@/lib/cmsTypes';
 import { AnnouncementFields, CommunityRegionFields, HomeRegionFields, ReadingCardFields } from './HomeDrawerForms';
+import { PageRegionFields } from './PageDrawerForms';
 
 interface DrawerProps {
   regionId: string | null;
@@ -17,7 +18,7 @@ interface DrawerProps {
 }
 
 async function syncItems(
-  collection: 'announcements' | 'stats',
+  collection: 'announcements' | 'stats' | 'imams' | 'programs',
   original: Array<{ id: string }>,
   next: readonly object[],
 ) {
@@ -148,9 +149,29 @@ async function loadRegion(regionId: string): Promise<{
     return { form: { ...settings, reading }, originalItems: [] };
   }
 
+  if (region.kind === 'education' && region.id === 'programs') {
+    const [settings, items] = await Promise.all([
+      fetchCmsCollection<SiteSettings>('siteSettings'),
+      fetchCmsCollection<Program[]>('programs'),
+    ]);
+    return { form: { ...settings, items }, originalItems: items };
+  }
+
+  if (region.kind === 'imams' && region.id === 'list') {
+    const [settings, items] = await Promise.all([
+      fetchCmsCollection<SiteSettings>('siteSettings'),
+      fetchCmsCollection<Imam[]>('imams'),
+    ]);
+    return { form: { ...settings, items }, originalItems: items };
+  }
+
   if (
     region.kind === 'home' ||
     region.kind === 'community' ||
+    region.kind === 'education' ||
+    region.kind === 'about' ||
+    region.kind === 'imams' ||
+    region.kind === 'aid' ||
     region.kind === 'settings' ||
     region.kind === 'image'
   ) {
@@ -245,9 +266,31 @@ export function EditDrawer({ regionId, initialData, onClose, onSaved, onOpenPage
         delete settings.reading;
         delete settings.items;
         await saveCmsItem('siteSettings', settings, 'main');
+      } else if (region.kind === 'education' && region.id === 'programs') {
+        const items = Array.isArray(form.items) ? (form.items as Array<Record<string, unknown>>) : [];
+        if (items.some(item => !String(item.title ?? '').trim())) {
+          throw new Error('Every program needs a title.');
+        }
+        await syncItems('programs', originalItemsRef.current, items);
+        const settings = { ...form };
+        delete settings.items;
+        await saveCmsItem('siteSettings', settings, 'main');
+      } else if (region.kind === 'imams' && region.id === 'list') {
+        const items = Array.isArray(form.items) ? (form.items as Array<Record<string, unknown>>) : [];
+        if (items.some(item => !String(item.name ?? '').trim())) {
+          throw new Error('Every imam needs a name.');
+        }
+        await syncItems('imams', originalItemsRef.current, items);
+        const settings = { ...form };
+        delete settings.items;
+        await saveCmsItem('siteSettings', settings, 'main');
       } else if (
         region.kind === 'home' ||
         region.kind === 'community' ||
+        region.kind === 'education' ||
+        region.kind === 'about' ||
+        region.kind === 'imams' ||
+        region.kind === 'aid' ||
         region.kind === 'hero' ||
         region.kind === 'settings' ||
         region.kind === 'image'
@@ -336,6 +379,9 @@ export function EditDrawer({ regionId, initialData, onClose, onSaved, onOpenPage
           )}
           {ready && region.kind === 'community' && (
             <CommunityRegionFields section={region.id ?? ''} form={form} setForm={setForm} />
+          )}
+          {ready && (region.kind === 'education' || region.kind === 'about' || region.kind === 'imams' || region.kind === 'aid') && (
+            <PageRegionFields kind={region.kind} section={region.id ?? ''} form={form} setForm={setForm} />
           )}
           {ready && readingEditTarget(regionId ?? '')?.part === 'card' && (
             <ReadingCardFields form={form} setForm={setForm} onOpenPage={onOpenPage} />
@@ -554,6 +600,10 @@ function getRegionIcon(kind: string) {
     image:        'fas fa-photo-film',
     home:         'fas fa-house',
     community:    'fas fa-users',
+    education:    'fas fa-graduation-cap',
+    about:        'fas fa-info-circle',
+    imams:        'fas fa-user-tie',
+    aid:          'fas fa-hand-holding-heart',
     reading:      'fas fa-book-open',
     'reading-page': 'fas fa-book-open',
   };

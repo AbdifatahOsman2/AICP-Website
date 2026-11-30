@@ -15,5 +15,5 @@ export const metadata: Metadata = {
 
 export default async function Page() {
     const settings = await getSiteSettings();
-    return <AboutPage sideImageUrl={settings.sideImageUrl} />;
+    return <AboutPage sideImageUrl={settings.sideImageUrl} page={settings.aboutPage} cmsPreview />;
 }

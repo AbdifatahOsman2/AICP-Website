@@ -4,70 +4,28 @@ import React from 'react';
 import Link from 'next/link';
 import { motion, useInView } from 'framer-motion';
 import { StructuredData } from '../components/StructuredData';
-import { FALLBACK_SITE_SETTINGS, safeHref } from '../../lib/cmsTypes';
+import { CmsPreviewOverlay } from '../components/CmsPreviewOverlay';
+import { cmsRegionAttrs } from '../components/cmsRegionAttrs';
+import {
+  CommunityAidPageContent,
+  FALLBACK_COMMUNITY_AID_PAGE,
+  FALLBACK_SITE_SETTINGS,
+  safeHref,
+} from '../../lib/cmsTypes';
 import '../CommunityAid.css';
 
-interface Opportunity {
-  title: string;
-  description: string;
-  icon: string;
-  commitment: string;
-  category: string;
-}
-
-const opportunities: Opportunity[] = [
-  {
-    title: 'Masjid Maintenance',
-    description: 'Help keep our masjid clean and welcoming. Tasks include general cleaning, organizing prayer areas, and facility upkeep.',
-    icon: 'fas fa-broom',
-    commitment: 'Weekly, 2-3 hours',
-    category: 'Facility'
-  },
-  {
-    title: 'Event Support',
-    description: 'Assist with community events, Friday prayers, and special occasions like Eid celebrations and Ramadan programs.',
-    icon: 'fas fa-calendar-check',
-    commitment: 'As needed',
-    category: 'Events'
-  },
-  {
-    title: 'Youth Programs',
-    description: 'Mentor and support our youth through educational activities, sports, and Islamic learning sessions.',
-    icon: 'fas fa-users',
-    commitment: 'Weekly, 2-4 hours',
-    category: 'Education'
-  },
-  {
-    title: 'Food Distribution',
-    description: 'Help prepare and distribute meals during Ramadan iftars, community dinners, and food assistance programs.',
-    icon: 'fas fa-utensils',
-    commitment: 'Seasonal/Monthly',
-    category: 'Outreach'
-  },
-  {
-    title: 'Parking & Security',
-    description: 'Ensure safe and organized parking during Jumu\'ah and special events. Help maintain a secure environment.',
-    icon: 'fas fa-car',
-    commitment: 'Fridays, 1-2 hours',
-    category: 'Operations'
-  },
-  {
-    title: 'Administrative Support',
-    description: 'Assist with office tasks, phone calls, data entry, and helping community members with inquiries.',
-    icon: 'fas fa-clipboard-list',
-    commitment: 'Flexible hours',
-    category: 'Admin'
-  }
-];
-
 interface CommunityAidProps {
+  page?: CommunityAidPageContent;
   insideImageUrl?: string;
   outsideCleaningImageUrl?: string;
+  cmsPreview?: boolean;
 }
 
 const CommunityAid: React.FC<CommunityAidProps> = ({
+  page = FALLBACK_COMMUNITY_AID_PAGE,
   insideImageUrl = FALLBACK_SITE_SETTINGS.insideImageUrl,
   outsideCleaningImageUrl = FALLBACK_SITE_SETTINGS.outsideCleaningImageUrl,
+  cmsPreview = false,
 }) => {
   const resolvedInside = safeHref(insideImageUrl, FALLBACK_SITE_SETTINGS.insideImageUrl);
   const resolvedOutside = safeHref(outsideCleaningImageUrl, FALLBACK_SITE_SETTINGS.outsideCleaningImageUrl);
@@ -110,12 +68,12 @@ const CommunityAid: React.FC<CommunityAidProps> = ({
       >
         <Link href="/" className="ca-back-link">
           <i className="fas fa-arrow-left"></i>
-          <span>Back to Home</span>
+          <span>{page.backLabel}</span>
         </Link>
       </motion.header>
 
       {/* Hero Section with Image */}
-      <section className="ca-hero" ref={heroRef}>
+      <section className="ca-hero" ref={heroRef} {...cmsRegionAttrs(cmsPreview, 'aid:hero', 'Hero')}>
         <div className="ca-hero-image">
           <img src={resolvedInside} alt="Inside Al Rahma Islamic Center" loading="lazy" decoding="async" />
           <div className="ca-hero-overlay"></div>
@@ -127,45 +85,39 @@ const CommunityAid: React.FC<CommunityAidProps> = ({
           variants={staggerContainer}
         >
           <motion.span className="ca-label" variants={fadeUp}>
-            GET INVOLVED
+            {page.heroLabel}
           </motion.span>
           <motion.h1 className="ca-title" variants={fadeUp}>
-            Community Aid
+            {page.heroTitle}
           </motion.h1>
           <motion.p className="ca-subtitle" variants={fadeUp}>
-            Join hands with your community. Your time and skills can make a meaningful difference.
+            {page.heroSubtitle}
           </motion.p>
           <motion.div variants={fadeUp}>
             <Link href="/volunteer" className="ca-hero-btn">
               <i className="fas fa-hand-holding-heart"></i>
-              Become a Volunteer
+              {page.heroButton}
             </Link>
           </motion.div>
         </motion.div>
       </section>
 
       {/* Impact Stats */}
-      <section className="ca-stats">
+      <section className="ca-stats" {...cmsRegionAttrs(cmsPreview, 'aid:stats', 'Impact numbers')}>
         <div className="container">
           <div className="ca-stats-grid">
-            <div className="ca-stat">
-              <span className="ca-stat-number">50+</span>
-              <span className="ca-stat-label">Active Volunteers</span>
-            </div>
-            <div className="ca-stat">
-              <span className="ca-stat-number">1,000+</span>
-              <span className="ca-stat-label">Hours Contributed</span>
-            </div>
-            <div className="ca-stat">
-              <span className="ca-stat-number">500+</span>
-              <span className="ca-stat-label">Families Served</span>
-            </div>
+            {page.stats.map(stat => (
+              <div className="ca-stat" key={`${stat.number}-${stat.label}`}>
+                <span className="ca-stat-number">{stat.number}</span>
+                <span className="ca-stat-label">{stat.label}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Featured Image Section */}
-      <section className="ca-featured">
+      <section className="ca-featured" {...cmsRegionAttrs(cmsPreview, 'aid:featured', 'Together we serve')}>
         <div className="container">
           <div className="ca-featured-grid">
             <motion.div
@@ -184,20 +136,12 @@ const CommunityAid: React.FC<CommunityAidProps> = ({
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
-              <h2>Together We Serve</h2>
-              <p>
-                Our volunteers are the heart of Al Rahma Islamic Center. From maintaining our
-                beautiful facility to organizing community programs, every contribution makes
-                our masjid a welcoming home for all.
-              </p>
-              <p>
-                Whether you can spare a few hours a week or help during special occasions,
-                your involvement strengthens our community bonds and earns rewards in this
-                life and the hereafter.
-              </p>
+              <h2>{page.featuredTitle}</h2>
+              <p>{page.featuredParagraph1}</p>
+              <p>{page.featuredParagraph2}</p>
               <blockquote>
-                <p>"The best of people are those who are most beneficial to others."</p>
-                <cite>— Prophet Muhammad (PBUH)</cite>
+                <p>"{page.featuredQuote}"</p>
+                <cite>{page.featuredCite}</cite>
               </blockquote>
             </motion.div>
           </div>
@@ -205,7 +149,7 @@ const CommunityAid: React.FC<CommunityAidProps> = ({
       </section>
 
       {/* Opportunities Section */}
-      <section className="ca-opportunities" ref={opportunitiesRef}>
+      <section className="ca-opportunities" ref={opportunitiesRef} {...cmsRegionAttrs(cmsPreview, 'aid:opportunities', 'Opportunities')}>
         <div className="container">
           <motion.div
             className="ca-section-header"
@@ -214,10 +158,10 @@ const CommunityAid: React.FC<CommunityAidProps> = ({
             variants={staggerContainer}
           >
             <motion.h2 className="ca-section-title" variants={fadeUp}>
-              Volunteer Opportunities
+              {page.opportunitiesTitle}
             </motion.h2>
             <motion.p className="ca-section-description" variants={fadeUp}>
-              Find a role that matches your skills and availability
+              {page.opportunitiesDescription}
             </motion.p>
           </motion.div>
 
@@ -227,7 +171,7 @@ const CommunityAid: React.FC<CommunityAidProps> = ({
             animate={opportunitiesInView ? 'visible' : 'hidden'}
             variants={staggerContainer}
           >
-            {opportunities.map((opp, index) => (
+            {page.opportunities.map((opp, index) => (
               <motion.div key={index} className="ca-opportunity-card" variants={fadeUp}>
                 <div className="ca-opportunity-icon">
                   <i className={opp.icon}></i>
@@ -248,7 +192,7 @@ const CommunityAid: React.FC<CommunityAidProps> = ({
       </section>
 
       {/* CTA Section */}
-      <section className="ca-cta">
+      <section className="ca-cta" {...cmsRegionAttrs(cmsPreview, 'aid:cta', 'Call to action')}>
         <div className="container">
           <motion.div
             className="ca-cta-content"
@@ -257,18 +201,18 @@ const CommunityAid: React.FC<CommunityAidProps> = ({
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
           >
-            <h3>Ready to Make a Difference?</h3>
-            <p>Sign up today and become part of our volunteer family</p>
+            <h3>{page.ctaTitle}</h3>
+            <p>{page.ctaDescription}</p>
             <Link href="/volunteer" className="ca-cta-btn">
               <i className="fas fa-user-plus"></i>
-              Register as Volunteer
+              {page.ctaButton}
             </Link>
           </motion.div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="ca-footer">
+      <footer className="ca-footer" {...cmsRegionAttrs(cmsPreview, 'aid:footer', 'Footer')}>
         <div className="container">
           <div className="ca-footer-content">
             <div className="ca-footer-brand">
@@ -276,16 +220,17 @@ const CommunityAid: React.FC<CommunityAidProps> = ({
                 <i className="fas fa-mosque"></i>
               </div>
               <div className="logo-text">
-                <span className="logo-name" style={{ color: 'var(--primary)' }}>Al Rahma</span>
-                <span className="logo-tagline" style={{ color: 'rgba(26,26,26,0.5)' }}>Islamic Center of Phoenix</span>
+                <span className="logo-name" style={{ color: 'var(--primary)' }}>{page.footerName}</span>
+                <span className="logo-tagline" style={{ color: 'rgba(26,26,26,0.5)' }}>{page.footerTagline}</span>
               </div>
             </div>
             <p className="ca-footer-copyright">
-              © {new Date().getFullYear()} Al Rahma Islamic Center of Phoenix
+              © {new Date().getFullYear()} {page.footerCopyright}
             </p>
           </div>
         </div>
       </footer>
+      {cmsPreview ? <CmsPreviewOverlay /> : null}
     </div>
   );
 };

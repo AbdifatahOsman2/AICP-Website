@@ -22,10 +22,12 @@ export default async function Page() {
     return (
         <Education
             programs={programs}
+            page={settings.educationPage}
             class1ImageUrl={settings.class1ImageUrl}
             class2ImageUrl={settings.class2ImageUrl}
             appScreenshotImageUrl={settings.appScreenshotImageUrl}
             phoneNumber={settings.phoneNumber}
+            cmsPreview
         />
     );
 }

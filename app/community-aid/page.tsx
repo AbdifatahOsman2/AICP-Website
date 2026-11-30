@@ -17,8 +17,10 @@ export default async function Page() {
     const settings = await getSiteSettings();
     return (
         <CommunityAid
+            page={settings.communityAidPage}
             insideImageUrl={settings.insideImageUrl}
             outsideCleaningImageUrl={settings.outsideCleaningImageUrl}
+            cmsPreview
         />
     );
 }

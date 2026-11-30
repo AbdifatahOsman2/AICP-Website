@@ -18,5 +18,5 @@ export default async function Page() {
         getImams(),
         getSiteSettings(),
     ]);
-    return <Imams imams={imams} phoneNumber={settings.phoneNumber} />;
+    return <Imams imams={imams} page={settings.imamsPage} phoneNumber={settings.phoneNumber} cmsPreview />;
 }
