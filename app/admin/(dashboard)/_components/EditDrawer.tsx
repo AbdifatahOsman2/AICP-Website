@@ -5,8 +5,14 @@ import { Announcement, Imam, Program, SiteSettings, Stat } from '@/lib/cmsTypes'
 import { deleteCmsItem, fetchCmsCollection, saveCmsItem } from './adminApi';
 import { ImageUploadField } from './ImageUploadField';
 import { parseRegionId, readingEditTarget } from './CmsRegionMap';
-import { FALLBACK_SITE_SETTINGS } from '@/lib/cmsTypes';
-import { AnnouncementFields, CommunityRegionFields, HomeRegionFields, ReadingCardFields } from './HomeDrawerForms';
+import { FALLBACK_SITE_SETTINGS, HERO_THEME_META } from '@/lib/cmsTypes';
+import {
+  AnnouncementFields,
+  CommunityRegionFields,
+  HeroThemeFields,
+  HomeRegionFields,
+  ReadingCardFields,
+} from './HomeDrawerForms';
 import { PageRegionFields } from './PageDrawerForms';
 
 interface DrawerProps {
@@ -172,6 +178,7 @@ async function loadRegion(regionId: string): Promise<{
     region.kind === 'about' ||
     region.kind === 'imams' ||
     region.kind === 'aid' ||
+    region.kind === 'hero' ||
     region.kind === 'settings' ||
     region.kind === 'image'
   ) {
@@ -477,6 +484,7 @@ function inp(form: Record<string, unknown>, setForm: React.Dispatch<React.SetSta
 function HeroFields({ form, setForm }: { form: Record<string, unknown>; setForm: React.Dispatch<React.SetStateAction<Record<string, unknown>>> }) {
   return (
     <>
+      <HeroThemeFields form={form} setForm={setForm} />
       <F label="Hero Title">
         <input className="admin-input" value={String(form.heroTitle ?? '')} onChange={inp(form, setForm, 'heroTitle')} />
       </F>
@@ -486,13 +494,6 @@ function HeroFields({ form, setForm }: { form: Record<string, unknown>; setForm:
       <F label="Jumu'ah Khutbah Time" hint="24-hour time, for example 12:30">
         <input className="admin-input" value={String(form.khutbahTime ?? '')} onChange={inp(form, setForm, 'khutbahTime')} />
       </F>
-      <ImageUploadField
-        label="Background Image"
-        value={String(form.heroImageUrl ?? FALLBACK_SITE_SETTINGS.heroImageUrl)}
-        storagePathPrefix="site/hero"
-        fallbackPath={FALLBACK_SITE_SETTINGS.heroImageUrl}
-        onChange={url => setForm(prev => ({ ...prev, heroImageUrl: url }))}
-      />
     </>
   );
 }
@@ -523,7 +524,9 @@ function SettingsFields({ form, setForm, fieldKey }: { form: Record<string, unkn
 }
 
 const IMAGE_LABELS: Record<string, { label: string; storagePrefix: string }> = {
-  heroImageUrl:            { label: 'Hero Background',          storagePrefix: 'site/hero' },
+  heroImageUrl:            { label: HERO_THEME_META.default.imageLabel, storagePrefix: HERO_THEME_META.default.storagePrefix },
+  heroRamadanImageUrl:     { label: HERO_THEME_META.ramadan.imageLabel, storagePrefix: HERO_THEME_META.ramadan.storagePrefix },
+  heroEidImageUrl:         { label: HERO_THEME_META.eid.imageLabel,     storagePrefix: HERO_THEME_META.eid.storagePrefix },
   educationImageUrl:       { label: 'Madrasah Section Photo',   storagePrefix: 'site/education' },
   plansImageUrl:           { label: 'Story Photo (Desktop)',    storagePrefix: 'site/plans' },
   sideImageUrl:            { label: 'Campus / Side View',       storagePrefix: 'site/side' },

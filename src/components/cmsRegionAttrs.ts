@@ -4,7 +4,7 @@ export function cmsRegionAttrs(
   regionId: string,
   label: string,
   data: Record<string, unknown> = {},
-  place?: 'below-start',
+  place?: 'below-start' | 'below-end',
 ): Record<string, string> {
   if (!enabled) return {};
   return {

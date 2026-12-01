@@ -161,6 +161,8 @@
     "phoneNumber": "+16025748750",
     "address": "2916 E McDowell Rd, Phoenix, AZ 85008",
     "heroImageUrl": "/hero.webp",
+    "heroRamadanImageUrl": "/hero-ramadan.webp",
+    "heroEidImageUrl": "/hero-eid.webp",
     "educationImageUrl": "/education.webp",
     "plansImageUrl": "/plans.webp",
     "sideImageUrl": "/side.webp",

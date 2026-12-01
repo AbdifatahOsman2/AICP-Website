@@ -41,6 +41,8 @@ export default async function HomePage() {
                 heroSubtitle={settings.heroSubtitle}
                 khutbahTime={settings.khutbahTime}
                 heroImageUrl={settings.heroImageUrl}
+                heroRamadanImageUrl={settings.heroRamadanImageUrl}
+                heroEidImageUrl={settings.heroEidImageUrl}
                 phoneNumber={settings.phoneNumber}
                 home={settings.home}
                 featured={announcements.find(item => item.id === settings.home.heroAnnouncementId) ?? null}

@@ -113,6 +113,8 @@ function mapSiteSettings(d: DocumentData): SiteSettings {
     phoneNumber:             typeof d.phoneNumber === 'string' && d.phoneNumber.trim() ? d.phoneNumber : FALLBACK_SITE_SETTINGS.phoneNumber,
     address:                 typeof d.address === 'string' && d.address.trim() ? d.address : FALLBACK_SITE_SETTINGS.address,
     heroImageUrl:            safeHref(typeof d.heroImageUrl === 'string' ? d.heroImageUrl : '', FALLBACK_SITE_SETTINGS.heroImageUrl),
+    heroRamadanImageUrl:     safeHref(typeof d.heroRamadanImageUrl === 'string' ? d.heroRamadanImageUrl : '', FALLBACK_SITE_SETTINGS.heroRamadanImageUrl),
+    heroEidImageUrl:         safeHref(typeof d.heroEidImageUrl === 'string' ? d.heroEidImageUrl : '', FALLBACK_SITE_SETTINGS.heroEidImageUrl),
     educationImageUrl:       safeHref(typeof d.educationImageUrl === 'string' ? d.educationImageUrl : '', FALLBACK_SITE_SETTINGS.educationImageUrl),
     plansImageUrl:           safeHref(typeof d.plansImageUrl === 'string' ? d.plansImageUrl : '', FALLBACK_SITE_SETTINGS.plansImageUrl),
     sideImageUrl:            safeHref(typeof d.sideImageUrl === 'string' ? d.sideImageUrl : '', FALLBACK_SITE_SETTINGS.sideImageUrl),
@@ -146,6 +148,8 @@ const SITE_TEXT_LIMITS = {
 
 const SITE_IMAGE_KEYS = [
   'heroImageUrl',
+  'heroRamadanImageUrl',
+  'heroEidImageUrl',
   'educationImageUrl',
   'plansImageUrl',
   'sideImageUrl',

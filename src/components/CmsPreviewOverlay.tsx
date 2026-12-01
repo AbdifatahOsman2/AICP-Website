@@ -41,6 +41,11 @@ export function CmsPreviewOverlay() {
   return <PreviewOverlayActive />;
 }
 
+const PLACE_CLASS: Record<string, string> = {
+  'below-start': ' is-below-start',
+  'below-end': ' is-below-end',
+};
+
 function PreviewOverlayActive() {
   const [overlays, setOverlays] = useState<OverlayBox[]>([]);
 
@@ -113,7 +118,7 @@ function PreviewOverlayActive() {
         >
           <button
             type="button"
-            className={`cms-section-edit-btn${box.place === 'below-start' ? ' is-below-start' : ''}`}
+            className={`cms-section-edit-btn${PLACE_CLASS[box.place] ?? ''}`}
             style={{ pointerEvents: 'all' }}
             onClick={event => handleEdit(box, event)}
           >

@@ -99,11 +99,48 @@
 }
 .cms-section-edit-btn i { font-size: 0.72rem; }
 
-/* Nav sits on top of the hero, so its edit control hangs just under the bar on the left. */
+/* Nav sits on top of the hero, so Header and Hero edit controls hang just under the bar. */
 .cms-section-edit-btn.is-below-start {
   top: 96px;
   right: auto;
   left: 16px;
+}
+
+.cms-section-edit-btn.is-below-end {
+  top: 96px;
+  right: 16px;
+}
+
+@media (max-width: 768px) {
+  .cms-section-edit-btn {
+    top: 8px;
+    right: 8px;
+    padding: clamp(5px, 1.5vw, 7px) clamp(8px, 2.4vw, 12px);
+    gap: 5px;
+    font-size: clamp(0.7rem, 2.2vw, 0.78rem);
+    border-radius: 6px;
+    max-width: calc(100vw - 16px);
+  }
+  .cms-section-edit-btn i,
+  .cms-edit-btn i {
+    font-size: clamp(0.68rem, 2vw, 0.76rem);
+  }
+  .cms-section-edit-btn.is-below-start {
+    top: 122px;
+    left: 10px;
+  }
+  .cms-section-edit-btn.is-below-end {
+    top: 122px;
+    right: 10px;
+  }
+}
+
+@media (max-width: 768px), (hover: none) {
+  .cms-edit-btn {
+    display: flex;
+    padding: clamp(5px, 1.5vw, 7px) clamp(8px, 2.4vw, 12px);
+    font-size: clamp(0.7rem, 2.2vw, 0.78rem);
+  }
 }
 
 html.cms-preview [data-cms-region] {

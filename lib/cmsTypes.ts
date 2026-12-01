@@ -60,7 +60,60 @@ export interface FaqItem {
 }
 
 export type HeroTheme = 'default' | 'ramadan' | 'eid';
+export type HeroImageKey = 'heroImageUrl' | 'heroRamadanImageUrl' | 'heroEidImageUrl';
 export type HeroFeatureMode = 'none' | 'existing' | 'create';
+
+export const HERO_THEMES: readonly HeroTheme[] = ['default', 'ramadan', 'eid'] as const;
+
+export const HERO_THEME_META: Record<
+  HeroTheme,
+  {
+    label: string;
+    imageKey: HeroImageKey;
+    imageLabel: string;
+    settingsLabel: string;
+    storagePrefix: string;
+    hint: string;
+  }
+> = {
+  default: {
+    label: 'Everyday',
+    imageKey: 'heroImageUrl',
+    imageLabel: 'Hero Background (Everyday)',
+    settingsLabel: 'Homepage Hero Background (Everyday)',
+    storagePrefix: 'site/hero',
+    hint: 'Full-width hero banner on / when Everyday theme is active',
+  },
+  ramadan: {
+    label: 'Ramadan',
+    imageKey: 'heroRamadanImageUrl',
+    imageLabel: 'Hero Background (Ramadan)',
+    settingsLabel: 'Homepage Hero Background (Ramadan)',
+    storagePrefix: 'site/hero-ramadan',
+    hint: 'Full-width hero banner on / when Ramadan theme is active',
+  },
+  eid: {
+    label: 'Eid',
+    imageKey: 'heroEidImageUrl',
+    imageLabel: 'Hero Background (Eid)',
+    settingsLabel: 'Homepage Hero Background (Eid)',
+    storagePrefix: 'site/hero-eid',
+    hint: 'Full-width hero banner on / when Eid theme is active',
+  },
+};
+
+export function normalizeHeroTheme(theme?: string): HeroTheme {
+  if (theme === 'ramadan' || theme === 'eid') return theme;
+  return 'default';
+}
+
+export function resolveHeroImageForTheme(
+  images: Partial<Record<HeroImageKey, string>>,
+  theme?: string,
+): string {
+  const key = HERO_THEME_META[normalizeHeroTheme(theme)].imageKey;
+  return safeHref(images[key], FALLBACK_SITE_SETTINGS[key]);
+}
 
 export interface HomeContent {
   logoName: string;
@@ -292,6 +345,8 @@ export interface SiteSettings {
   phoneNumber:             string;
   address:                 string;
   heroImageUrl:            string;
+  heroRamadanImageUrl:     string;
+  heroEidImageUrl:         string;
   educationImageUrl:       string;
   plansImageUrl:           string;
   sideImageUrl:            string;

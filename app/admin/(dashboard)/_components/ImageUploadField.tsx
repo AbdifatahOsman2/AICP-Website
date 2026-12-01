@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
@@ -25,6 +25,8 @@ export function ImageUploadField({
   const requestRef = useRef<XMLHttpRequest | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [uploadError, setUploadError] = useState('');
+
+  useEffect(() => () => requestRef.current?.abort(), []);
 
   function handleFileSelected(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];

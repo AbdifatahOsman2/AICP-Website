@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { FALLBACK_SITE_SETTINGS, SiteSettings } from '@/lib/cmsTypes';
+import { FALLBACK_SITE_SETTINGS, HERO_THEMES, HERO_THEME_META, SiteSettings } from '@/lib/cmsTypes';
 import { saveCmsItem } from '../_components/adminApi';
 import { ImageUploadField } from '../_components/ImageUploadField';
 
@@ -10,6 +10,8 @@ const SITE_IMAGE_FIELDS: Array<{
   key: keyof Pick<
     SiteSettings,
     | 'heroImageUrl'
+    | 'heroRamadanImageUrl'
+    | 'heroEidImageUrl'
     | 'educationImageUrl'
     | 'plansImageUrl'
     | 'sideImageUrl'
@@ -24,13 +26,16 @@ const SITE_IMAGE_FIELDS: Array<{
   storagePrefix: string;
   fallback: string;
 }> = [
-  {
-    key: 'heroImageUrl',
-    label: 'Homepage Hero Background',
-    hint: 'Full-width hero banner on /',
-    storagePrefix: 'site/hero',
-    fallback: FALLBACK_SITE_SETTINGS.heroImageUrl,
-  },
+  ...HERO_THEMES.map(theme => {
+    const meta = HERO_THEME_META[theme];
+    return {
+      key: meta.imageKey,
+      label: meta.settingsLabel,
+      hint: meta.hint,
+      storagePrefix: meta.storagePrefix,
+      fallback: FALLBACK_SITE_SETTINGS[meta.imageKey],
+    };
+  }),
   {
     key: 'educationImageUrl',
     label: 'Homepage Madrasah Section Photo',

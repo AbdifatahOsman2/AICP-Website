@@ -31,6 +31,7 @@ export function AdminTopBar({ userEmail }: { userEmail?: string }) {
   }
 
   const userInitial = userEmail ? userEmail[0].toUpperCase() : 'A';
+  const isVisualEditor = pathname.startsWith('/admin/preview');
 
   return (
     <header className="admin-topbar">
@@ -61,6 +62,12 @@ export function AdminTopBar({ userEmail }: { userEmail?: string }) {
           })}
         </nav>
       </div>
+
+      {isVisualEditor && (
+        <p className="admin-topbar-mobile-note">
+          Visual editor is better on PC than mobile
+        </p>
+      )}
 
       {/* Right: user + actions */}
       <div className="admin-topbar-right">

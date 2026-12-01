@@ -549,10 +549,12 @@ h6 {
   overflow: hidden;
   padding-top: 88px;
   box-sizing: border-box;
+  --ramadan-notice-offset: 0px;
 }
 
 .hero.has-notice {
   padding-top: calc(88px + 28px);
+  --ramadan-notice-offset: 28px;
 }
 
 .home-notice {
@@ -602,7 +604,7 @@ h6 {
 }
 
 .home-notice.home-notice-theme-eid.home-notice-scrolled {
-  background: rgba(8, 62, 42, 0.94);
+  background: #0f9964;
   box-shadow: none;
 }
 
@@ -726,7 +728,27 @@ h6 {
     linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 40%, rgba(0, 0, 0, 0.7) 100%);
 }
 
-/* Ramadan motifs hang in the hero and leave as the page scrolls. */
+.hero.hero-theme-ramadan .hero-overlay {
+  background:
+    radial-gradient(ellipse 72% 52% at 50% 42%, rgba(235, 178, 72, 0.08) 0%, transparent 72%),
+    linear-gradient(
+      to bottom,
+      rgba(5, 13, 30, 0.6) 0%,
+      rgba(7, 19, 42, 0.24) 38%,
+      rgba(6, 14, 32, 0.52) 72%,
+      rgba(4, 10, 24, 0.82) 100%
+    );
+}
+
+.hero.hero-theme-ramadan .prayer-bar.glass {
+  background: rgba(7, 20, 44, 0.44);
+  border-color: rgba(242, 206, 118, 0.2);
+  box-shadow:
+    0 12px 40px rgba(3, 10, 24, 0.42),
+    inset 0 1px 0 rgba(255, 240, 196, 0.14);
+}
+
+/* Ramadan motifs hang from the upper frame and leave as the page scrolls. */
 .ramadan-decor {
   position: absolute;
   inset: 0;
@@ -737,96 +759,186 @@ h6 {
 
 .ramadan-ornament {
   position: absolute;
+  top: 0;
   width: var(--ornament-size);
 }
 
-.ramadan-ornament svg,
-.ramadan-spark svg {
-  display: block;
-  width: 100%;
-  height: auto;
+.ramadan-ornament.is-left {
+  left: var(--ornament-offset);
 }
 
-.ramadan-ornament svg {
-  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.32));
+.ramadan-ornament.is-right {
+  right: var(--ornament-offset);
 }
 
 .ramadan-ornament-drop {
   display: block;
-  animation: ramadan-drop 1.25s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  animation: ramadan-drop 1.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ramadan-ornament-sway {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   transform-origin: top center;
   animation: ramadan-sway ease-in-out infinite;
 }
 
+.ramadan-ornament-cord {
+  display: block;
+  width: 8px;
+  height: calc(var(--cord-base) + var(--ramadan-notice-offset));
+  margin-bottom: -4px;
+  flex-shrink: 0;
+}
+
+.ramadan-cord-svg {
+  display: block;
+  width: 8px;
+  height: 100%;
+  overflow: visible;
+}
+
+.ramadan-ornament-body {
+  display: block;
+  width: 100%;
+}
+
+.ramadan-ornament-body svg,
+.ramadan-spark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ramadan-ornament-body svg {
+  filter: drop-shadow(0 12px 20px rgba(4, 10, 24, 0.5));
+}
+
+.ramadan-flame {
+  transform-origin: center bottom;
+  transform-box: fill-box;
+  animation: ramadan-flame-breathe 3.4s ease-in-out infinite;
+}
+
+.ramadan-lantern-halo {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: ramadan-halo-breathe 3.4s ease-in-out infinite;
+}
+
+.ramadan-star-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ramadan-twinkle 4.2s ease-in-out infinite;
+}
+
 .ramadan-spark {
   position: absolute;
-  border-radius: 50%;
-  background: #f0c541;
-  box-shadow: 0 0 8px rgba(240, 197, 65, 0.85);
-  animation-name: ramadan-spark;
-  animation-timing-function: ease-in;
+  animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
 }
 
-.ramadan-spark.is-star {
-  background: none;
-  box-shadow: none;
-  border-radius: 0;
+.ramadan-spark.is-flare {
   animation-name: ramadan-twinkle;
+}
+
+.ramadan-spark.is-rosette {
+  animation-name: ramadan-rosette-glow;
+}
+
+.ramadan-spark.is-pinpoint {
+  border-radius: 50%;
+  background: #fff8de;
+  box-shadow: 0 0 6px rgba(255, 244, 198, 0.85);
+  animation-name: ramadan-twinkle;
+}
+
+.ramadan-spark.is-mote {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 224, 140, 0.82) 0%,
+    rgba(240, 185, 72, 0.28) 55%,
+    transparent 100%
+  );
+  animation-name: ramadan-mote-drift;
   animation-timing-function: ease-in-out;
 }
 
-.ramadan-spark:nth-child(odd):not(.is-star) {
-  animation-name: ramadan-spark-alt;
-}
-
 @keyframes ramadan-drop {
-  0% { transform: translate3d(0, -180px, 0); opacity: 0; }
-  18% { opacity: 1; }
-  58% { transform: translate3d(0, 14px, 0); }
-  76% { transform: translate3d(0, -7px, 0); }
-  90% { transform: translate3d(0, 4px, 0); }
+  0% { transform: translate3d(0, -140px, 0); opacity: 0; }
+  22% { opacity: 1; }
+  68% { transform: translate3d(0, 5px, 0); }
   100% { transform: translate3d(0, 0, 0); opacity: 1; }
 }
 
 @keyframes ramadan-sway {
-  0%, 100% { transform: rotate(-4deg) translateY(0); }
-  50% { transform: rotate(4deg) translateY(7px); }
+  0%, 100% { transform: rotate(-2.2deg); }
+  50% { transform: rotate(2.2deg); }
 }
 
-@keyframes ramadan-spark {
-  0% { transform: translate3d(0, 10px, 0) scale(0.4); opacity: 0; }
-  18% { opacity: 0.9; }
-  100% { transform: translate3d(10px, -78px, 0) scale(1); opacity: 0; }
+@keyframes ramadan-flame-breathe {
+  0%, 100% { opacity: 0.88; transform: scale(0.96, 0.95); }
+  50% { opacity: 1; transform: scale(1.03, 1.05); }
 }
 
-@keyframes ramadan-spark-alt {
-  0% { transform: translate3d(0, 8px, 0) scale(0.4); opacity: 0; }
-  18% { opacity: 0.75; }
-  100% { transform: translate3d(-12px, -64px, 0) scale(1); opacity: 0; }
+@keyframes ramadan-halo-breathe {
+  0%, 100% { opacity: 0.82; transform: scale(0.97); }
+  50% { opacity: 1; transform: scale(1.04); }
 }
 
 @keyframes ramadan-twinkle {
-  0%, 100% { opacity: 0.35; transform: scale(0.82); }
-  50% { opacity: 1; transform: scale(1.12); }
+  0%, 100% { opacity: 0.4; transform: scale(0.84); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes ramadan-rosette-glow {
+  0%, 100% { opacity: 0.35; transform: scale(0.9) rotate(0deg); }
+  50% { opacity: 0.85; transform: scale(1.06) rotate(8deg); }
+}
+
+@keyframes ramadan-mote-drift {
+  0% { transform: translate3d(0, 12px, 0) scale(0.7); opacity: 0; }
+  25% { opacity: 0.65; }
+  75% { opacity: 0.45; }
+  100% { transform: translate3d(6px, -48px, 0) scale(1.1); opacity: 0; }
+}
+
+@media (max-width: 1239px) {
+  .ramadan-ornament.is-wide { display: none; }
+}
+
+@media (max-width: 1023px) {
+  .ramadan-ornament { width: calc(var(--ornament-size) * 0.8); }
+  .ramadan-ornament.is-mid.is-left { left: 14%; }
+  .ramadan-ornament.is-mid.is-right { right: 14%; }
 }
 
 @media (max-width: 720px) {
-  .ramadan-ornament.is-wide { display: none; }
-  .ramadan-ornament { width: calc(var(--ornament-size) * 0.72); }
+  .ramadan-ornament { width: calc(var(--ornament-size) * 0.56); }
+  .ramadan-ornament-cord {
+    height: calc(max(92px, var(--cord-base) * 0.86) + var(--ramadan-notice-offset));
+  }
+  .ramadan-ornament.is-outer.is-left { left: 2%; }
+  .ramadan-ornament.is-outer.is-right { right: 2%; }
+  .ramadan-ornament.is-mid.is-left { left: 14.5%; }
+  .ramadan-ornament.is-mid.is-right { right: 14.5%; }
+  .ramadan-spark.is-wide { display: none; }
+  .ramadan-spark.is-mote { opacity: 0.45; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ramadan-ornament-drop,
   .ramadan-ornament-sway,
+  .ramadan-flame,
+  .ramadan-lantern-halo,
+  .ramadan-star-spark,
   .ramadan-spark {
     animation: none;
   }
-  .ramadan-spark { opacity: 0.45; }
+  .ramadan-spark { opacity: 0.55; }
 }
 
 .hero-content {
@@ -2574,12 +2686,14 @@ h6 {
 
 
 /* ============================================
-   Nav themes — the bar only. Hero artwork stays the same.
+   Nav themes — the bar colors (hero artwork swaps per theme in HeroSection).
    ============================================ */
 .header.header-theme-ramadan.header-scrolled {
-  background: rgba(240, 197, 65, 0.95);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background-color: #f0c63f;
+  background-image: url('/ramadan-kareem-banner.svg');
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: auto 100%;
   box-shadow: none;
 }
 .header.header-theme-ramadan.header-scrolled .logo-name,
@@ -2588,6 +2702,14 @@ h6 {
 .header.header-theme-ramadan.header-scrolled .mobile-menu-btn,
 .header.header-theme-ramadan.header-scrolled .mobile-nav a {
   color: var(--primary);
+}
+.header.header-theme-ramadan.header-scrolled .logo-name,
+.header.header-theme-ramadan.header-scrolled .logo-tagline,
+.header.header-theme-ramadan.header-scrolled .nav-desktop a,
+.header.header-theme-ramadan.header-scrolled .mobile-menu-btn {
+  text-shadow:
+    0 0 8px rgba(240, 198, 63, 0.98),
+    0 0 16px rgba(240, 198, 63, 0.92);
 }
 .header.header-theme-ramadan.header-scrolled .logo-tagline {
   color: rgba(8, 52, 117, 0.72);
@@ -2613,19 +2735,30 @@ h6 {
   background: var(--primary-dark);
   box-shadow: none;
 }
-.header.header-theme-ramadan.header-scrolled .mobile-nav a {
-  border-bottom-color: transparent;
+.header.header-theme-ramadan .mobile-nav a {
+  color: var(--primary);
+  border-bottom-color: rgba(8, 52, 117, 0.14);
 }
 .header.header-theme-ramadan .mobile-menu {
   background: rgba(240, 197, 65, 0.98);
 }
 
 .header.header-theme-eid.header-scrolled {
-  background: rgba(8, 62, 42, 0.94);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background-color: #0f9964;
+  background-image: url('/eid-mubarak-banner.svg');
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: auto 100%;
   box-shadow: none;
 }
+.header.header-theme-eid.header-scrolled .logo-name,
+.header.header-theme-eid.header-scrolled .logo-tagline,
+.header.header-theme-eid.header-scrolled .nav-desktop a,
+.header.header-theme-eid.header-scrolled .mobile-menu-btn {
+  text-shadow:
+    0 1px 8px rgba(6, 52, 34, 0.72),
+    0 0 14px rgba(10, 68, 46, 0.55);
+}
 .header.header-theme-eid .mobile-menu {
-  background: rgba(8, 62, 42, 0.96);
+  background: rgba(15, 153, 100, 0.97);
 }

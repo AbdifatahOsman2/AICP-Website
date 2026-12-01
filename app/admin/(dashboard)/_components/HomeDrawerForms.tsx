@@ -8,8 +8,11 @@ import {
   FALLBACK_COMMUNITY_PAGE,
   FALLBACK_HOME,
   FALLBACK_SITE_SETTINGS,
+  HERO_THEMES,
+  HERO_THEME_META,
   HomeContent,
   Stat,
+  normalizeHeroTheme,
 } from '@/lib/cmsTypes';
 import { Reading } from '@/lib/readings';
 import { FOOTER_COLUMNS, HEADER_NAV } from '@/lib/siteChrome';
@@ -340,19 +343,18 @@ function themePreset(theme: string) {
   return { icon: 'fas fa-bullhorn', category: '', audience: 'Masjid' };
 }
 
-function NavThemeFields({ form, setForm }: { form: FormState; setForm: SetForm }) {
-  const theme = homeOf(form).heroTheme;
+export function HeroThemeFields({ form, setForm }: { form: FormState; setForm: SetForm }) {
+  const theme = normalizeHeroTheme(homeOf(form).heroTheme);
+  const meta = HERO_THEME_META[theme];
 
   return (
     <>
-      <Kicker>Nav theme</Kicker>
-      <p className="admin-hint">Recolors the navigation bar only. Ramadan is midnight and gold. Eid is emerald and gold. The hero art stays as it is for now.</p>
+      <Kicker>Theme &amp; hero image</Kicker>
+      <p className="admin-hint">
+        Switches the navigation bar colors and hero background together. Everyday is navy and gold, Ramadan is midnight and gold, and Eid is emerald and gold.
+      </p>
       <div className="theme-choice-row">
-        {([
-          ['default', 'Everyday'],
-          ['ramadan', 'Ramadan'],
-          ['eid', 'Eid'],
-        ] as const).map(([value, label]) => (
+        {HERO_THEMES.map(value => (
           <button
             key={value}
             type="button"
@@ -363,10 +365,19 @@ function NavThemeFields({ form, setForm }: { form: FormState; setForm: SetForm }
             }))}
           >
             <span className={`theme-swatch theme-swatch-${value}`} aria-hidden="true" />
-            {label}
+            {HERO_THEME_META[value].label}
           </button>
         ))}
       </div>
+      <ImageUploadField
+        key={meta.imageKey}
+        label={meta.imageLabel}
+        hint={meta.hint}
+        value={String(form[meta.imageKey] ?? FALLBACK_SITE_SETTINGS[meta.imageKey])}
+        storagePathPrefix={meta.storagePrefix}
+        fallbackPath={FALLBACK_SITE_SETTINGS[meta.imageKey]}
+        onChange={url => setField(setForm, meta.imageKey, url)}
+      />
     </>
   );
 }
@@ -613,7 +624,7 @@ export function HomeRegionFields({
   if (section === 'hero') {
     return (
       <>
-        <NavThemeFields form={form} setForm={setForm} />
+        <HeroThemeFields form={form} setForm={setForm} />
         <TextInput label="Eyebrow" value={home.heroEyebrow} onChange={v => setHome(setForm, 'heroEyebrow', v)} />
         <TextInput label="Title" value={String(form.heroTitle ?? '')} onChange={v => setField(setForm, 'heroTitle', v)} />
         <Area label="Subtitle" value={String(form.heroSubtitle ?? '')} onChange={v => setField(setForm, 'heroSubtitle', v)} rows={3} />
@@ -634,13 +645,6 @@ export function HomeRegionFields({
           hint="24-hour time, for example 12:30"
           value={String(form.khutbahTime ?? '')}
           onChange={v => setField(setForm, 'khutbahTime', v)}
-        />
-        <ImageUploadField
-          label="Background Image"
-          value={String(form.heroImageUrl ?? FALLBACK_SITE_SETTINGS.heroImageUrl)}
-          storagePathPrefix="site/hero"
-          fallbackPath={FALLBACK_SITE_SETTINGS.heroImageUrl}
-          onChange={url => setField(setForm, 'heroImageUrl', url)}
         />
       </>
     );

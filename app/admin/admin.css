@@ -616,6 +616,9 @@
 }
 .admin-topbar-nav-link i { font-size: 0.8rem; width: 14px; text-align: center; }
 
+/* Mobile-only PC recommendation shown in the Visual Editor navbar */
+.admin-topbar-mobile-note { display: none; }
+
 /* Right cluster */
 .admin-topbar-right {
   display: flex;
@@ -951,7 +954,7 @@ button.drawer-card-toolbar {
 }
 .theme-swatch-default { background: linear-gradient(90deg, #083475 55%, #f0c541 55%); }
 .theme-swatch-ramadan { background: linear-gradient(90deg, #16122e 55%, #e8c56b 55%); }
-.theme-swatch-eid { background: linear-gradient(90deg, #0c5c3b 55%, #f0c541 55%); }
+.theme-swatch-eid { background: linear-gradient(90deg, #168a53 55%, #f0c541 55%); }
 
 .edit-drawer.is-popup {
   top: 50%;
@@ -1241,21 +1244,61 @@ button.drawer-card-toolbar {
 }
 
 @media (max-width: 768px) {
-  .admin-shell { --admin-bar: calc(48px + env(safe-area-inset-top)); }
+  .admin-shell { --admin-bar: calc(50px + env(safe-area-inset-top)); }
 
   .admin-topbar {
-    gap: 0.35rem;
-    padding: env(safe-area-inset-top) 0.65rem 0;
+    min-height: var(--admin-bar);
+    height: auto;
+    gap: clamp(0.25rem, 1.5vw, 0.5rem);
+    padding: calc(env(safe-area-inset-top) + 0.25rem) clamp(0.45rem, 2vw, 0.75rem) 0.25rem;
+  }
+  .admin-topbar-left,
+  .admin-topbar-right {
+    gap: clamp(0.2rem, 1vw, 0.4rem);
+    flex-shrink: 0;
   }
   .admin-topbar-logo span { display: none; }
-  .admin-topbar-logo { padding-right: 0.35rem; }
+  .admin-topbar-logo,
+  .admin-topbar-nav-link,
+  .admin-topbar-action {
+    width: clamp(32px, 8.8vw, 38px);
+    height: clamp(32px, 8.8vw, 38px);
+    padding: 0;
+    justify-content: center;
+    border-radius: 8px;
+  }
+  .admin-topbar-logo i { font-size: clamp(0.95rem, 2.8vw, 1.1rem); }
+  .admin-topbar-nav-link i {
+    width: auto;
+    font-size: clamp(0.85rem, 2.5vw, 0.98rem);
+  }
+  .admin-topbar-action i { font-size: clamp(0.82rem, 2.4vw, 0.92rem); }
+  .admin-topbar-mobile-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0.2rem 0.25rem;
+    text-align: center;
+    font-size: clamp(0.62rem, 2.2vw, 0.74rem);
+    font-weight: 500;
+    line-height: 1.2;
+    color: #9aa4b2;
+    text-wrap: balance;
+  }
   .admin-topbar-chevron { display: none; }
   .admin-topbar-user {
-    padding: 0.15rem;
+    padding: 0.12rem;
     border-color: transparent;
     background: transparent;
   }
-  .admin-topbar-action { padding: 0.45rem 0.55rem; }
+  .admin-topbar-avatar {
+    width: clamp(28px, 7.6vw, 32px);
+    height: clamp(28px, 7.6vw, 32px);
+    font-size: clamp(0.72rem, 2.2vw, 0.8rem);
+  }
 
   .admin-page { padding: 1rem 0.85rem 2rem; }
   .admin-page-header {
@@ -1300,7 +1343,7 @@ button.drawer-card-toolbar {
     flex-wrap: wrap;
     align-items: stretch;
     gap: 0.45rem;
-    padding: 0.55rem 0.65rem;
+    padding: 0.5rem 0.65rem;
   }
   .visual-editor-mark { display: none; }
   .visual-editor-toolbar-left,
@@ -1308,8 +1351,11 @@ button.drawer-card-toolbar {
   .visual-editor-page-select-wrap {
     flex: 1;
     min-width: 0;
-    height: 42px;
+    height: clamp(36px, 9.5vw, 42px);
+    padding: 0 0.6rem;
+    gap: 0.45rem;
   }
+  .visual-editor-page-select-wrap i { font-size: clamp(0.76rem, 2.3vw, 0.85rem); }
   .visual-editor-page-select {
     min-width: 0;
     width: 100%;
@@ -1319,15 +1365,20 @@ button.drawer-card-toolbar {
   .mode-toggle-btn {
     flex: 1;
     justify-content: center;
-    min-height: 42px;
-    padding: 0.45rem 0.35rem;
+    min-height: clamp(34px, 9vw, 40px);
+    padding: 0.35rem 0.45rem;
+    font-size: clamp(0.75rem, 2.3vw, 0.84rem);
   }
+  .mode-toggle-btn i { font-size: clamp(0.76rem, 2.3vw, 0.86rem); }
   .visual-editor-toolbar-right .admin-btn {
-    width: 42px;
-    height: 42px;
+    width: clamp(36px, 9.5vw, 42px);
+    height: clamp(36px, 9.5vw, 42px);
     padding: 0;
     justify-content: center;
     flex-shrink: 0;
+  }
+  .visual-editor-toolbar-right .admin-btn i {
+    font-size: clamp(0.85rem, 2.5vw, 0.98rem);
   }
 
   .visual-editor-hint-bar {
@@ -1339,9 +1390,13 @@ button.drawer-card-toolbar {
     max-width: none;
     white-space: normal;
     border-radius: 12px;
-    font-size: 0.78rem;
+    font-size: clamp(0.74rem, 2.2vw, 0.8rem);
     line-height: 1.35;
     padding: 0.6rem 0.75rem;
+  }
+  .visual-editor-hint-bar i {
+    font-size: 0.9rem;
+    flex-shrink: 0;
   }
 
   .visual-editor-list-mode {
@@ -1349,10 +1404,19 @@ button.drawer-card-toolbar {
     max-width: none;
   }
   .region-list-item {
-    align-items: flex-start;
-    padding: 0.8rem 0.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.78rem 0.85rem;
+  }
+  .region-list-item > i:first-child {
+    font-size: 0.95rem;
+    width: 20px;
   }
   .region-list-item > span { line-height: 1.35; }
+  .region-list-edit-icon {
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
 
   .edit-drawer,
   .edit-drawer.is-popup {
@@ -1368,6 +1432,16 @@ button.drawer-card-toolbar {
     animation: slideInRight 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .drawer-header { padding: 0.9rem 0.9rem; }
+  .drawer-close {
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+  }
+  .drawer-icon-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 0.85rem;
+  }
   .drawer-body {
     padding: 0.9rem 0.85rem 1.25rem;
     gap: 0.75rem;

@@ -6,7 +6,15 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { PrayerTimesBar } from './PrayerTimesBar';
 import { MagneticButton } from './animations';
 import { HomeNoticeStrip } from './HomeNoticeStrip';
-import { Announcement, FALLBACK_HOME, FALLBACK_SITE_SETTINGS, HomeContent, formatPhone, safeHref } from '../../lib/cmsTypes';
+import {
+  Announcement,
+  FALLBACK_HOME,
+  FALLBACK_SITE_SETTINGS,
+  HomeContent,
+  formatPhone,
+  resolveHeroImageForTheme,
+  safeHref,
+} from '../../lib/cmsTypes';
 import { cmsRegionAttrs } from './cmsRegionAttrs';
 import { AnnouncementDialog } from './AnnouncementDialog';
 import { RamadanHeroDecor } from './RamadanHeroDecor';
@@ -19,6 +27,8 @@ interface HeroSectionProps {
   heroSubtitle?: string;
   khutbahTime?: string;
   heroImageUrl?: string;
+  heroRamadanImageUrl?: string;
+  heroEidImageUrl?: string;
   phoneNumber?: string;
   home?: HomeContent;
   cmsPreview?: boolean;
@@ -30,12 +40,17 @@ export function HeroSection({
   heroSubtitle = FALLBACK_SITE_SETTINGS.heroSubtitle,
   khutbahTime = FALLBACK_SITE_SETTINGS.khutbahTime,
   heroImageUrl = FALLBACK_SITE_SETTINGS.heroImageUrl,
+  heroRamadanImageUrl = FALLBACK_SITE_SETTINGS.heroRamadanImageUrl,
+  heroEidImageUrl = FALLBACK_SITE_SETTINGS.heroEidImageUrl,
   phoneNumber = FALLBACK_SITE_SETTINGS.phoneNumber,
   home = FALLBACK_HOME,
   cmsPreview = false,
   featured = null,
 }: HeroSectionProps) {
-  const resolvedHeroImage = safeHref(heroImageUrl, FALLBACK_SITE_SETTINGS.heroImageUrl);
+  const resolvedHeroImage = resolveHeroImageForTheme(
+    { heroImageUrl, heroRamadanImageUrl, heroEidImageUrl },
+    home.heroTheme,
+  );
   const { tel, display } = formatPhone(phoneNumber);
   const mapsUrl = safeHref(home.heroMapsUrl, FALLBACK_HOME.heroMapsUrl);
   const [featureOpen, setFeatureOpen] = useState(false);
@@ -55,19 +70,22 @@ export function HeroSection({
 
   return (
     <section
-      className={`hero${hasNotice ? ' has-notice' : ''}`}
+      className={`hero${hasNotice ? ' has-notice' : ''}${home.heroTheme !== 'default' ? ` hero-theme-${home.heroTheme}` : ''}`}
       {...cmsRegionAttrs(cmsPreview, 'home:hero', 'Hero', {
         heroTitle,
         heroSubtitle,
         khutbahTime,
         phoneNumber,
         heroImageUrl,
+        heroRamadanImageUrl,
+        heroEidImageUrl,
         home: {
           heroEyebrow: home.heroEyebrow,
           heroVisitLabel: home.heroVisitLabel,
           heroMapsUrl: home.heroMapsUrl,
+          heroTheme: home.heroTheme,
         },
-      })}
+      }, 'below-end')}
     >
       <HomeNoticeStrip
         featured={featured}

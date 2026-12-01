@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { HERO_THEMES, HERO_THEME_META } from '@/lib/cmsTypes';
 import { EditDrawer } from '../_components/EditDrawer';
 
 /** Message shape posted from public page CMS overlays → admin iframe parent */
@@ -302,7 +303,12 @@ function RegionList({
     {
       label: 'Site Images',
       items: [
-        { id: 'image:heroImageUrl',            icon: 'fas fa-photo-film', title: 'Hero Background',          data: {} },
+        ...HERO_THEMES.map(theme => ({
+          id: `image:${HERO_THEME_META[theme].imageKey}`,
+          icon: 'fas fa-photo-film',
+          title: HERO_THEME_META[theme].imageLabel,
+          data: {},
+        })),
         { id: 'image:educationImageUrl',       icon: 'fas fa-photo-film', title: 'Madrasah Section Photo',   data: {} },
         { id: 'image:plansImageUrl',           icon: 'fas fa-photo-film', title: 'Story Photo (Desktop)',    data: {} },
         { id: 'image:sideImageUrl',            icon: 'fas fa-photo-film', title: 'Campus / Side View',       data: {} },
