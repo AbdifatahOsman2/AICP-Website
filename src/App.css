@@ -2699,48 +2699,46 @@ h6 {
 .header.header-theme-ramadan.header-scrolled .logo-name,
 .header.header-theme-ramadan.header-scrolled .nav-desktop a,
 .header.header-theme-ramadan.header-scrolled .nav-desktop a:hover,
-.header.header-theme-ramadan.header-scrolled .mobile-menu-btn,
-.header.header-theme-ramadan.header-scrolled .mobile-nav a {
-  color: var(--primary);
+.header.header-theme-ramadan.header-scrolled .mobile-menu-btn {
+  color: var(--white);
 }
 .header.header-theme-ramadan.header-scrolled .logo-name,
 .header.header-theme-ramadan.header-scrolled .logo-tagline,
 .header.header-theme-ramadan.header-scrolled .nav-desktop a,
 .header.header-theme-ramadan.header-scrolled .mobile-menu-btn {
   text-shadow:
-    0 0 8px rgba(240, 198, 63, 0.98),
-    0 0 16px rgba(240, 198, 63, 0.92);
+    0 1px 6px rgba(6, 20, 56, 0.92),
+    0 0 14px rgba(6, 20, 56, 0.78);
 }
 .header.header-theme-ramadan.header-scrolled .logo-tagline {
-  color: rgba(8, 52, 117, 0.72);
+  color: rgba(255, 255, 255, 0.9);
 }
-.header.header-theme-ramadan.header-scrolled .nav-desktop a::before,
-.header.header-theme-ramadan.header-scrolled .nav-desktop a::after {
-  display: none;
+.header.header-theme-ramadan.header-scrolled .nav-desktop a::before {
+  background: var(--white);
 }
 .header.header-theme-ramadan.header-scrolled .logo-icon {
   background: var(--primary);
 }
 .header.header-theme-ramadan.header-scrolled .logo-icon i {
-  color: var(--secondary);
+  color: var(--white);
 }
 .header.header-theme-ramadan.header-scrolled .donate-btn {
   background: var(--primary);
-  color: var(--secondary);
+  color: var(--white);
 }
 .header.header-theme-ramadan.header-scrolled .donate-btn i {
-  color: var(--secondary);
+  color: var(--white);
 }
 .header.header-theme-ramadan.header-scrolled .donate-btn:hover {
   background: var(--primary-dark);
   box-shadow: none;
 }
 .header.header-theme-ramadan .mobile-nav a {
-  color: var(--primary);
-  border-bottom-color: rgba(8, 52, 117, 0.14);
+  color: var(--white);
+  border-bottom-color: rgba(255, 255, 255, 0.12);
 }
 .header.header-theme-ramadan .mobile-menu {
-  background: rgba(240, 197, 65, 0.98);
+  background: rgba(8, 36, 92, 0.96);
 }
 
 .header.header-theme-eid.header-scrolled {
