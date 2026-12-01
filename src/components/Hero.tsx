@@ -17,6 +17,7 @@ import {
 } from '../../lib/cmsTypes';
 import { cmsRegionAttrs } from './cmsRegionAttrs';
 import { AnnouncementDialog } from './AnnouncementDialog';
+import { JummahDialog } from './JummahDialog';
 import { RamadanHeroDecor } from './RamadanHeroDecor';
 
 // Custom easing
@@ -30,6 +31,7 @@ interface HeroSectionProps {
   heroRamadanImageUrl?: string;
   heroEidImageUrl?: string;
   phoneNumber?: string;
+  address?: string;
   home?: HomeContent;
   cmsPreview?: boolean;
   featured?: Announcement | null;
@@ -43,6 +45,7 @@ export function HeroSection({
   heroRamadanImageUrl = FALLBACK_SITE_SETTINGS.heroRamadanImageUrl,
   heroEidImageUrl = FALLBACK_SITE_SETTINGS.heroEidImageUrl,
   phoneNumber = FALLBACK_SITE_SETTINGS.phoneNumber,
+  address = FALLBACK_SITE_SETTINGS.address,
   home = FALLBACK_HOME,
   cmsPreview = false,
   featured = null,
@@ -54,13 +57,16 @@ export function HeroSection({
   const { tel, display } = formatPhone(phoneNumber);
   const mapsUrl = safeHref(home.heroMapsUrl, FALLBACK_HOME.heroMapsUrl);
   const [featureOpen, setFeatureOpen] = useState(false);
+  const [jummahOpen, setJummahOpen] = useState(false);
   const [friday, setFriday] = useState(false);
 
   useEffect(() => {
     setFriday(new Date().getDay() === 5);
   }, []);
 
-  const hasNotice = friday || Boolean(featured);
+  const fridayOverride = home.heroFeatureMode === 'friday';
+  const activeFeatured = fridayOverride || home.heroFeatureMode === 'none' ? null : featured;
+  const hasNotice = friday || fridayOverride || Boolean(activeFeatured);
   const { scrollY } = useScroll();
   // Enhanced parallax with smoother, subtler motion
   const bgY = useTransform(scrollY, [0, 800], [0, 120]);
@@ -88,11 +94,13 @@ export function HeroSection({
       }, 'below-end')}
     >
       <HomeNoticeStrip
-        featured={featured}
+        featured={activeFeatured}
         khutbahTime={khutbahTime}
         friday={friday}
+        fridayOverride={fridayOverride}
         theme={home.heroTheme}
         onOpenAnnouncement={() => setFeatureOpen(true)}
+        onOpenJummah={() => setJummahOpen(true)}
       />
 
       <motion.div
@@ -186,8 +194,15 @@ export function HeroSection({
         </motion.div>
       </motion.div>
       <AnnouncementDialog
-        announcement={featureOpen ? featured ?? null : null}
+        announcement={featureOpen ? activeFeatured ?? null : null}
         onClose={() => setFeatureOpen(false)}
+      />
+      <JummahDialog
+        open={jummahOpen}
+        onClose={() => setJummahOpen(false)}
+        khutbahTime={khutbahTime}
+        address={address}
+        mapsUrl={mapsUrl}
       />
     </section>
   );

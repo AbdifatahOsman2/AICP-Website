@@ -32,6 +32,11 @@ export default async function HomePage() {
         getStats(),
     ]);
 
+    const featuredAnnouncement =
+        settings.home.heroFeatureMode === 'existing' || settings.home.heroFeatureMode === 'create'
+            ? announcements.find(item => item.id === settings.home.heroAnnouncementId) ?? null
+            : null;
+
     return (
         <div className="app" style={{ position: 'relative' }}>
             <StructuredData breadcrumbs={[{ name: 'Home', url: '/' }]} />
@@ -44,8 +49,9 @@ export default async function HomePage() {
                 heroRamadanImageUrl={settings.heroRamadanImageUrl}
                 heroEidImageUrl={settings.heroEidImageUrl}
                 phoneNumber={settings.phoneNumber}
+                address={settings.address}
                 home={settings.home}
-                featured={announcements.find(item => item.id === settings.home.heroAnnouncementId) ?? null}
+                featured={featuredAnnouncement}
                 cmsPreview
             />
             <QuoteSection home={settings.home} cmsPreview />

@@ -61,7 +61,7 @@ export interface FaqItem {
 
 export type HeroTheme = 'default' | 'ramadan' | 'eid';
 export type HeroImageKey = 'heroImageUrl' | 'heroRamadanImageUrl' | 'heroEidImageUrl';
-export type HeroFeatureMode = 'none' | 'existing' | 'create';
+export type HeroFeatureMode = 'none' | 'existing' | 'create' | 'friday';
 
 export const HERO_THEMES: readonly HeroTheme[] = ['default', 'ramadan', 'eid'] as const;
 
@@ -553,7 +553,13 @@ export function mergeHomeContent(raw: unknown): HomeContent {
   });
 
   if (next.heroTheme !== 'ramadan' && next.heroTheme !== 'eid') next.heroTheme = 'default';
-  if (next.heroFeatureMode !== 'existing' && next.heroFeatureMode !== 'create') next.heroFeatureMode = 'none';
+  if (
+    next.heroFeatureMode !== 'existing' &&
+    next.heroFeatureMode !== 'create' &&
+    next.heroFeatureMode !== 'friday'
+  ) {
+    next.heroFeatureMode = 'none';
+  }
   if (next.updatesTitle === 'Community & Programs') next.updatesTitle = 'Readings';
   if (next.updatesSubtitle === 'Stay connected with our community events, prayers, and announcements.') {
     next.updatesSubtitle = 'Three reflections for the community — the night, those in need, and the prayer.';
@@ -568,4 +574,21 @@ export function formatPhone(phoneNumber?: string): { tel: string; display: strin
   const tel = source.replace(/[^\d+]/g, '') || fallbackRaw;
   const display = source === fallbackRaw ? '(602) 574-8750' : source;
   return { tel, display };
+}
+
+/** Formats a 24-hour or 12-hour Khutbah time string into 12-hour AM/PM display. */
+export function formatKhutbah(raw: string): string {
+  const match = raw.trim().match(/(\d{1,2})\s*[:;.\s]\s*(\d{2})\s*(am|pm)?/i);
+  if (!match) return raw.trim();
+  let hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes) || minutes > 59 || hours > 23) {
+    return raw.trim();
+  }
+  const suffix = match[3]?.toUpperCase();
+  if (suffix === 'PM' && hours < 12) hours += 12;
+  if (suffix === 'AM' && hours === 12) hours = 0;
+  const period = hours >= 12 ? 'PM' : 'AM';
+  const hours12 = hours % 12 || 12;
+  return `${hours12}:${String(minutes).padStart(2, '0')} ${period}`;
 }

@@ -72,6 +72,8 @@ async function saveHeroFeature(form: Record<string, unknown>) {
 
   if (mode === 'none') {
     home.heroAnnouncementId = '';
+  } else if (mode === 'friday') {
+    // Keep heroAnnouncementId intact so switching back to an announcement preserves the choice.
   } else if (mode === 'existing') {
     if (!String(home.heroAnnouncementId ?? '').trim()) {
       throw new Error('Choose an announcement to feature on the hero.');

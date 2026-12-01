@@ -275,7 +275,7 @@ function RegionList({
     items: [
       { id: 'home:header', icon: 'fas fa-window-maximize', title: 'Header', data: {} },
       { id: 'home:hero', icon: 'fas fa-image', title: 'Hero — text, image, and nav theme', data: {} },
-      { id: 'home:hero-announcement', icon: 'fas fa-bullhorn', title: 'Hero announcement — attach or create', data: {} },
+      { id: 'home:hero-announcement', icon: 'fas fa-bullhorn', title: 'Hero announcement — attach, create, or Friday banner', data: {} },
       { id: 'home:quote', icon: 'fas fa-quote-left', title: 'Quote', data: {} },
       { id: 'home:stats', icon: 'fas fa-chart-bar', title: 'Stats — add, edit, remove', data: {} },
       { id: 'home:madrasah', icon: 'fas fa-graduation-cap', title: 'Madrasah — text and photo', data: {} },

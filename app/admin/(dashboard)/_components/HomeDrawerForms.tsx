@@ -446,8 +446,15 @@ function HeroAnnouncementFields({ form, setForm }: { form: FormState; setForm: S
           <option value="none">Nothing on the hero</option>
           <option value="existing">An announcement I already created</option>
           <option value="create">Create a {themeLabel} announcement</option>
+          <option value="friday">Jummah Prayer (Friday banner)</option>
         </select>
       </Field>
+
+      {mode === 'friday' && (
+        <p className="admin-hint">
+          Temporarily displays the <strong>Jummah Prayer</strong> banner on the homepage strip instead of an announcement, with a pop-up showing the masjid address, Khutbah time, and Friday parking &amp; etiquette guidelines. Switch back anytime without losing your saved announcements.
+        </p>
+      )}
 
       {mode === 'existing' && (
         <Field label="Announcement" hint="Only published announcements appear on the live hero.">

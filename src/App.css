@@ -595,6 +595,7 @@ h6 {
 .home-notice.home-notice-theme-ramadan.home-notice-scrolled .home-notice-jumuah i,
 .home-notice.home-notice-theme-ramadan.home-notice-scrolled .home-notice-time,
 .home-notice.home-notice-theme-ramadan.home-notice-scrolled .home-notice-kicker,
+.home-notice.home-notice-theme-ramadan.home-notice-scrolled .home-notice-chevron,
 .home-notice.home-notice-theme-ramadan.home-notice-scrolled .home-notice-edit {
   color: var(--primary);
 }
@@ -622,6 +623,10 @@ h6 {
 
 .home-notice-jumuah {
   flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -703,8 +708,12 @@ h6 {
 }
 
 @media (max-width: 640px) {
+  .home-notice {
+    gap: 8px;
+    padding: 0 12px;
+  }
   .home-notice-announcement {
-    max-width: 62vw;
+    max-width: 48vw;
   }
 }
 
