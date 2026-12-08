@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { DEFAULT_DONATION_URL, FALLBACK_HOME, HomeContent, safeDonationUrl } from '../../lib/cmsTypes';
 import { HEADER_NAV } from '../../lib/siteChrome';
 import { cmsRegionAttrs } from './cmsRegionAttrs';
+import Image from 'next/image';
 
 // Custom easing
 const easeOutExpo: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -62,9 +63,13 @@ export function Header({
     >
       <div className="header-container">
         <Link href="/" className="logo">
-          <div className="logo-icon">
-            <i className="fas fa-mosque"></i>
-          </div>
+         <Image
+  src="/aicp-logo.png"
+  alt=""
+  width={570}
+  height={611}
+  className="official-logo"
+/>
           <div className="logo-text">
             <span className="logo-name">{home.logoName}</span>
             <span className="logo-tagline">{home.logoTagline}</span>
