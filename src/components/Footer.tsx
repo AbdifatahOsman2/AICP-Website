@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { FALLBACK_HOME, FALLBACK_SITE_SETTINGS, HomeContent, formatPhone, safeHref } from '../../lib/cmsTypes';
 import { FOOTER_COLUMNS, SOCIAL_LINKS } from '../../lib/siteChrome';
 import { cmsRegionAttrs } from './cmsRegionAttrs';
+import Image from 'next/image';
 
 const scrollToTop = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -58,9 +59,13 @@ export function Footer({
         <div className="footer-grid">
           <div className="footer-brand">
             <Link href="/" className="logo footer-logo" onClick={scrollToTop}>
-              <div className="logo-icon">
-                <i className="fas fa-mosque"></i>
-              </div>
+              <Image
+  src="/aicp-logo.png"
+  alt=""
+  width={570}
+  height={611}
+  className="official-logo"
+/>
               <div className="logo-text">
                 <span className="logo-name">{home.footerLogoName}</span>
                 <span className="logo-tagline">{home.footerTagline}</span>
